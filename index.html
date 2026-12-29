@@ -256,7 +256,7 @@
 	</main>
 	<script src="index.js"></script>
 	<script>
-		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7371308,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7376444,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 		const canvas = document.getElementById('canvas');
 		const cover = document.getElementById('cover');
 		const play = document.getElementById('play');
@@ -306,7 +306,7 @@
 			const pack = config.executable + '.pck';
 			// Keep the virtual filename stable. A new export gets a new HTTP
 			// cache key so returning players cannot mix two game revisions.
-			const revision = 'e2e66df702b443d3';
+			const revision = 'bc35b60e909c7a47';
 			const download = /^[0-9a-f]{16}$/.test(revision) ? pack + '?v=' + revision : pack;
 			config.fileSizes[download] = config.fileSizes[pack];
 			engine = new Engine({
