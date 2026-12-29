@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172f30">
+<link rel="icon" href="../index.icon.png">
+<title>First Rain · Little Bit Kingdoms</title>
+<style>
+@font-face{font-family:Quicksand;src:url(../Quicksand-Bold.ttf);font-weight:700;font-display:swap}
+:root{color-scheme:dark;--milk:#fff3d4;--gold:#ffdc84;--muted:#b7cebd;--line:#e4c48388;--ink:#172e2f;--panel:linear-gradient(155deg,#213c39f7,#112829f7);--gap:13px;
+ --left:max(var(--gap),env(safe-area-inset-left));--right:max(var(--gap),env(safe-area-inset-right));--top:max(var(--gap),env(safe-area-inset-top));--bottom:max(var(--gap),env(safe-area-inset-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#adcfd0;color:var(--milk);font:700 14px/1.35 Quicksand,system-ui,sans-serif;user-select:none;overflow:hidden}
+body,canvas,#world,.vignette{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+canvas{pointer-events:none;outline:none}
+#world{cursor:grab}#world:active{cursor:grabbing}
+.vignette{pointer-events:none;box-shadow:inset 0 0 85px #163c3436}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:none;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+button:hover,select:hover{background:#ffffff1a}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+button:disabled{opacity:.48;pointer-events:none}
+button.selected,.bright,.bright:hover{background:linear-gradient(#ffda79,#e9ac4b);box-shadow:inset 0 0 0 1px #ffecab;color:#392812}
+.bar, .panel, #tools,dialog{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 8px #0e221e47,inset 0 0 0 2px #14292399}
+.bar,.row,.pill,.brand,.person,#tools{display:flex;align-items:center;gap:6px}
+.bar{padding:4px;gap:3px}
+.row{position:fixed;left:var(--left);right:var(--right);justify-content:space-between;pointer-events:none}
+.row>*{pointer-events:auto}
+header{top:var(--top)}
+footer{bottom:var(--bottom)}
+h1,h2,p{margin:0}
+h1,h2{font:bold 23px/1.15 Georgia,serif;color:#ffefbe}
+h1{font-size:19px}
+small,.small{font-size:12px;color:var(--muted)}
+small,strong{display:block}
+strong{font-size:15px}
+.brand,.person{text-align:left}
+.brand{padding:0 11px 0 6px}
+.brand img{width:37px;height:37px;border-radius:100%}
+.pill{justify-content:center;line-height:1.2}
+svg{display:block;flex-shrink:0;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#engines{position:fixed;left:50%;transform:translateX(-50%);top:var(--top)}
+#match{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);background:#173737ee;color:#d6ffca;font-size:12px;white-space:nowrap;padding:4px 11px;border-radius:20px}
+#clock{font-variant-numeric:tabular-nums;padding:0 8px;display:flex;align-items:center;gap:7px}
+#weather{color:#ffdc83}
+#weather.wet{color:#a7e7fb}
+select{appearance:none;min-width:44px;text-align:center;background:#ffedc017}
+select option{background:var(--ink)}
+#tools{position:fixed;right:var(--right);top:50%;transform:translateY(-50%);flex-direction:column;padding:4px;gap:1px}
+.icon{padding:0;width:40px;display:grid;place-items:center}
+#people{gap:4px}
+.person{padding:1px 9px}
+.person+.person{border-left:1px solid #fff4d627}
+.dot{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px #0004,inset 1px 1px 1px #fff8;background:#84e4b7}
+#b .dot{background:#ff9863}
+.person small{min-width:100px}
+.person.active{background:#ffffff1a}
+.person.active strong{color:var(--gold)}
+#actions{padding:5px}
+#hint{position:fixed;bottom:var(--bottom);left:50%;transform:translateX(-50%);border-radius:24px;padding:6px 12px;background:#102e2dd4;font-size:12px;pointer-events:none}
+.panel{position:fixed;padding:16px;left:var(--left);bottom:calc(var(--bottom) + 67px);max-width:304px;width:calc(100% - var(--left) - var(--right));max-height:calc(100% - var(--top) - var(--bottom) - 128px);overflow:auto;overscroll-behavior:contain}
+.close{position:absolute;top:5px;right:5px;color:var(--muted)}
+.kicker{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.panel p,dialog p{margin:8px 0;line-height:1.43}
+#details{color:var(--muted);font-size:13px}
+#records{margin:9px 0 2px}
+.record{display:flex;gap:8px;margin:3px 0}
+.record b{color:var(--gold);min-width:54px;font-variant-numeric:tabular-nums}
+#eventButtons{display:flex;gap:6px;margin-top:12px}
+#eventButtons button{flex:1}
+#continue{background:#ffffff16}
+#toast{position:fixed;left:50%;top:24%;background:#102829f5;transform:translateX(-50%);padding:10px 18px;border-radius:18px;width:max-content;max-width:80%;text-align:center;pointer-events:none}
+dialog{color:var(--milk);width:min(380px,92vw);padding:21px}
+dialog::backdrop{background:#10282588}
+dialog a{color:var(--gold)}
+input{padding:5px 8px;background:#0c1e1e;border:1px solid var(--line);width:100%;min-width:0;font-size:16px}
+form div{display:flex;gap:6px;margin:10px 0}
+#examples{display:flex;gap:6px;flex-wrap:wrap}#examples button{flex:1;background:#ffffff14}
+#boot{position:fixed;inset:0;background:#142f30;display:grid;place-items:center;text-align:center;padding:24px}
+@media(max-width:1100px){#hint{display:none}}
+@media(max-height:520px),(max-width:790px){
+:root{--gap:7px}
+body{font-size:13px}
+.bar{padding:3px;gap:1px;border-radius:15px}
+.brand{padding:0 5px;gap:4px}.brand img{width:31px;height:31px}
+h1{font-size:16px} h2{font-size:20px}
+small,.small{font-size:11px}
+strong{font-size:14px}
+button,select{min-height:36px;padding:0 9px}
+.icon{width:36px}
+#tools{padding:2px}
+.person{padding:0 7px}.person small{min-width:85px}
+.panel{width:245px;bottom:calc(var(--bottom) + 53px);padding:12px;max-height:calc(100% - var(--bottom) - var(--top) - 106px)}
+.panel p{margin:5px 0}
+#details{font-size:12px}
+#records{font-size:12px;margin:5px 0}
+#eventButtons{margin-top:7px}
+}
+@media(max-width:685px){#weather,.brand img,.optional{display:none}
+#clock{padding:0 4px}#engines button{padding:0 7px}
+.person{padding:0 5px}.person small{min-width:76px}
+}
+@media(max-width:540px){
+#engines{top:calc(var(--top) + 52px)}
+#weather,.brand img{display:block}
+footer{flex-direction:column}
+#actions{order:-1}
+.bar{gap:3px}.person small{min-width:118px}
+.panel{bottom:calc(var(--bottom) + 106px);width:calc(100% - var(--left) - var(--right));max-height:calc(100% - 253px)}
+#tools{top:34%}
+.panel{max-width:none;bottom:calc(var(--bottom) + 108px)}
+#actions button{min-width:116px} #people{justify-content:space-around}
+}
+</style>
+</head>
+<body>
+<canvas id="cView" aria-label="C engine 3D valley"></canvas>
+<canvas id="godotView" style="visibility:hidden" aria-label="Godot 3D valley"></canvas>
+<div class="vignette"></div>
+<div id="world" aria-label="Drag to orbit. Pinch or scroll to zoom."></div>
+<header class="row">
+ <div class="bar"><button class="brand" id="settings" title="Change seed"><img src="../index.icon.png" alt=""><span><h1>First Rain</h1><small id="seedText"></small></span><svg viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg></button></div>
+ <div class="bar" id="clockBar">
+   <div id="clock"><svg viewBox="0 0 24 24" id="weather"></svg><span><strong id="time">00:00.0</strong><small id="weatherText">Clear skies</small></span></div>
+   <button id="pause" class="icon" aria-label="Pause" disabled><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+   <select id="rate" aria-label="Time speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="20">20×</option></select>
+   <button id="restart" class="icon" aria-label="Restart seed" title="Restart seed"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+ </div>
+</header>
+<div id="engines" class="bar"><button id="cEngine" class="selected">C <span class="optional">· 3D</span></button><button id="gEngine" title="Load Godot on demand">Godot <span class="optional">· 3D</span></button><span id="match" hidden></span></div>
+<div id="tools">
+<button id="plus" class="icon" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="home" class="icon" aria-label="Overview" title="Overview"><svg viewBox="0 0 24 24"><path d="M3 11 12 3 21 11M5 10v10h14V10M10 19v-5h4v5"/></svg></button>
+<button id="minus" class="icon" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+</div>
+<footer class="row">
+<div class="bar" id="people">
+ <button class="person" id="a"><span class="dot"></span><span><strong>Eli</strong><small></small></span></button>
+ <button class="person" id="b"><span class="dot"></span><span><strong>Rosella</strong><small></small></span></button>
+</div>
+<div class="bar" id="actions">
+ <button id="start" class="bright pill"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg>Light the oak</button>
+ <button id="skip" class="pill"><svg viewBox="0 0 24 24"><path d="m3 5 9 7-9 7zM12 5l9 7-9 7z"/></svg><span>Find first cover</span></button>
+ <button id="paths" class="bright" hidden>Show rain paths</button>
+</div>
+</footer>
+<div id="hint">Drag to orbit · Scroll to zoom · Tap a name to inspect</div>
+<aside id="panel" class="panel" hidden>
+<button class="close icon" id="close" aria-label="Close details"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+<div class="kicker" id="eyebrow"></div><h2 id="heading"></h2>
+<p id="summary"></p><div id="records"></div><div id="details"></div>
+<div id="eventButtons" hidden><button class="bright" id="replay">Replay</button><button id="continue">Continue</button></div>
+</aside>
+<dialog id="seeds">
+<button class="close icon" id="cancel" aria-label="Close world options"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+<div class="kicker">Little Bit Kingdoms</div>
+<h2>Two minds in the rain</h2>
+<p>Choose a world. Each pair starts hungry, with no recipes. The observer stops time when a settled piece blocks at least 13 of 21 rain paths over one head for five seconds.</p>
+<form id="choose"><label for="seed">World seed</label><div><input id="seed" inputmode="numeric" type="number" min="1" max="2147483646" required><button class="bright">Open</button></div></form>
+<div id="examples"><button id="demo">First cover · 9382</button><button id="pair">Both dry · 7800</button><button id="random">Random seed</button></div>
+<p class="small">These two seeds were picked for their discoveries. Others may never find cover. Both 3D views use the same art. Godot downloads only when chosen.</p>
+<a href="../">Return to the full game</a>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<div id="boot"><div><h2>First Rain</h2><p id="loadText">Opening the valley…</p></div></div>
+<script>
+"use strict";
+// WebGL 2 viewer for the same LBK3 mesh stream and poses as godot/viewer.gd.
+function createRainGL(canvas, meshes, wasm) {
+    const gl = canvas.getContext("webgl2", {alpha: false, antialias: true});
+    if (!gl) throw new Error("The rain trial requires WebGL 2.");
+
+    const program = gl.createProgram();
+    function attach(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            throw new Error(gl.getShaderInfoLog(shader));
+        }
+        gl.attachShader(program, shader);
+        gl.deleteShader(shader);
+    }
+
+    attach(gl.VERTEX_SHADER, `#version 300 es
+        layout(location=0) in vec3 position;
+        layout(location=1) in vec3 color;
+        layout(location=2) in vec3 normal;
+        layout(location=3) in mat3 basis;
+        layout(location=6) in vec3 origin;
+        uniform mat4 viewProjection;
+        out vec3 base, norm, point;
+        void main() {
+            base = color;
+            mat3 axes = mat3(normalize(basis[0]), normalize(basis[1]), normalize(basis[2]));
+            norm = normalize(axes * normal);
+            point = basis * position + origin;
+            gl_Position = viewProjection * vec4(point, 1.0);
+        }`);
+    attach(gl.FRAGMENT_SHADER, `#version 300 es
+        precision highp float;
+        in vec3 base, norm, point;
+        uniform vec3 eye;
+        uniform vec2 wet;
+        out vec4 pixel;
+        void main() {
+            vec3 n = normalize(norm);
+            float sun = max(0.0, dot(n, normalize(vec3(-0.49, 0.82, 0.32))));
+            vec3 light = vec3(0.69, 0.75, 0.81) + vec3(0.52, 0.45, 0.32) * sun;
+            light *= 0.93 + 0.07 * n.y;
+            light = mix(light, vec3(0.68, 0.77, 0.87) * (0.93 + sun * 0.27), wet.x);
+            vec3 lit = base * light * (1.0 + wet.y * 0.55);
+            float haze = smoothstep(23.0, 48.0, length(point - eye));
+            pixel = vec4(mix(lit, vec3(0.68, 0.812, 0.816), haze), 1.0);
+        }`);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        throw new Error(gl.getProgramInfoLog(program));
+    }
+    gl.useProgram(program);
+    const viewProjection = gl.getUniformLocation(program, "viewProjection");
+    const eye = gl.getUniformLocation(program, "eye");
+    const wet = gl.getUniformLocation(program, "wet");
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(173 / 255, 207 / 255, 208 / 255, 1);
+
+    // Every model header occupies exactly one vertex stride. Upload the stream
+    // intact after the file header, then skip the names and counts at draw time.
+    const data = new DataView(meshes.buffer, meshes.byteOffset, meshes.byteLength);
+    const invalid = () => { throw new Error("Invalid LBK3 mesh data"); };
+    if (data.byteLength < 8 || data.getUint32(0) !== 0x4c424b33) invalid();
+    const batches = [];
+    let offset = 8;
+    for (let i = 0; i < data.getUint32(4, true); i++) {
+        if (offset + 20 > data.byteLength) invalid();
+        const count = data.getUint32(offset + 16, true);
+        offset += 20;
+        if (!count || count % 3 || offset + count * 20 > data.byteLength) invalid();
+        batches.push({first: (offset - 8) / 20, count, poses: []});
+        offset += count * 20;
+    }
+    if (offset !== data.byteLength) invalid();
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, meshes.subarray(8), gl.STATIC_DRAW);
+    for (let i = 0; i < 7; i++) gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+    gl.vertexAttribPointer(1, 3, gl.UNSIGNED_BYTE, true, 20, 12);
+    gl.vertexAttribPointer(2, 3, gl.BYTE, true, 20, 16);
+
+    const capacity = 1024;
+    const poses = new Float32Array(wasm.memory.buffer, wasm.instances(), capacity * 12);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, poses.byteLength, gl.STREAM_DRAW);
+    for (let i = 3; i < 7; i++) gl.vertexAttribDivisor(i, 1);
+
+    // Pack all visible instances into one upload for a typical frame. Larger
+    // scenes continue in chunks, preserving the fixed WebAssembly memory size.
+    function drawBatch(start, end) {
+        for (const batch of batches) batch.poses.length = 0;
+        for (let i = start; i < end; i++) batches[draw[i][0]].poses.push(draw[i]);
+        let cursor = 0;
+        for (const batch of batches) {
+            for (const pose of batch.poses) {
+                for (let i = 1; i <= 12; i++) poses[cursor++] = pose[i];
+            }
+        }
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, poses, 0, cursor);
+        let base = 0;
+        for (const batch of batches) {
+            if (!batch.poses.length) continue;
+            for (let i = 0; i < 4; i++) {
+                gl.vertexAttribPointer(3 + i, 3, gl.FLOAT, false, 48, base + i * 12);
+            }
+            gl.drawArraysInstanced(gl.TRIANGLES, batch.first, batch.count, batch.poses.length);
+            base += batch.poses.length * 48;
+        }
+    }
+
+    let cam = [0, 0, 0, 0, 0, -1], draw = [];
+    return packet => {
+        const scale = Math.min(2, window.devicePixelRatio || 1);
+        const width = Math.max(1, Math.round(canvas.clientWidth * scale));
+        const height = Math.max(1, Math.round(canvas.clientHeight * scale));
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
+        gl.viewport(0, 0, width, height);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        if (packet.cam) cam = packet.cam;
+        if (packet.draw) draw = packet.draw;
+        if (packet.wet) gl.uniform2fv(wet, packet.wet);
+        const matrix = wasm.camera(...cam, width / height);
+        gl.uniformMatrix4fv(viewProjection, false, new Float32Array(wasm.memory.buffer, matrix, 16));
+        gl.uniform3f(eye, cam[0], cam[1], cam[2]);
+        for (let i = 0; i < draw.length; i += capacity) {
+            drawBatch(i, Math.min(i + capacity, draw.length));
+        }
+    };
+}
+
+// Both engines consume these meshes in metres. Only the view uses floats.
+function createValley(source) {
+    const {sin,cos,PI,max,min,hypot,abs} = Math, TAU=2*PI;
+    const clamp=(a,b,c)=>min(c,max(b,a)), mix=(a,b,t)=>a+(b-a)*t;
+    let seed=171005;
+    const rnd=()=> (seed=seed*48271%2147483647)/2147483647;
+    const color=(rgb,scale=1)=>[16,8,0].map(k=>min(255,Math.round((rgb>>k&255)*scale)));
+    const meshes={}, stream=new DataView(source.buffer,source.byteOffset,source.byteLength);
+    let at=8, total=stream.getUint32(4,true);
+    for(let i=0;i<total;i++) {
+        const name=new TextDecoder().decode(source.subarray(at,at+16)).split("\0")[0];
+        meshes[name]=i;
+        at+=20*(1+stream.getUint32(at+16,true));
+    }
+    const parts=[source];
+    function extra(name,build) {
+        const rows=[];
+        function triangle(a,b,c,rgb,normal) {
+            if (!normal) {
+                const [u,v,w]=b.map((t,i)=>t-a[i]),[x,y,z]=c.map((t,i)=>t-a[i]);
+                normal=[v*z-w*y,w*x-u*z,u*y-v*x];
+            }
+            const n=normal.map(t=>Math.round(t*127/hypot(...normal)));
+            for(const pos of [a,b,c]) rows.push([pos,pos[3]||rgb,n]);
+        }
+        build(triangle);
+        const data=new Uint8Array(20*(1+rows.length)), view=new DataView(data.buffer);
+        data.set(new TextEncoder().encode(name));
+        view.setUint32(16,rows.length,true);
+        let offset=20;
+        for(const [pos,rgb,n] of rows){
+            for(let j=0;j<3;j++)view.setFloat32(offset+j*4,pos[j],true);
+            data.set([...rgb,255,...n,0],offset+12);
+            offset+=20;
+        }
+        parts.push(data);
+        meshes[name]=total++;
+    }
+    const up=[0,1,0];
+    const elevation=(x,z)=>min(1,max(0,(hypot(x,z)-9)/9))*(2.5+1.6*sin(x*.45)+1.2*cos(z*.56));
+    extra("meadow",tri=>{
+        function corner(i,j) {
+            const x=i*(1+.002*i*i)+.23*sin(j*87+i*7);
+            const z=j*(1+.002*j*j)+.23*cos(i*83-j*7);
+            const y=elevation(x,z);
+            const c=y>2?0x82a156:0xb0cc65;
+            return [x,y,z,color(c,.96+.03*sin(x*2+z)+.05*cos(z*1.1)+.05*rnd())];
+        }
+        for(let i=-23;i<23;i++)for(let j=-23;j<23;j++){
+            const a=corner(i,j),b=corner(i+1,j),c=corner(i+1,j+1),d=corner(i,j+1);
+            tri(a,d,b,null,up); tri(b,d,c,null,up);
+        }
+    });
+    function disk(name,segments,r,h,mid,inner,outer) {
+        extra(name,tri=>{
+            const pt=(i,r,y,c)=>[cos(TAU*i/segments)*r,y,sin(TAU*i/segments)*r,color(c)];
+            for(let i=0;i<segments;i++){
+                const a=pt(i,r,h,inner),b=pt(i+1,r,h,inner);
+                const c=pt(i,1,0,outer),d=pt(i+1,1,0,outer);
+                tri([0,0,0],a,b,color(mid),up);
+                tri(a,b,c,null,up); tri(b,d,c,null,up);
+            }
+        });
+    }
+    disk("shade",18,.52,0,0x465432,0x697f42,0xa7c25e);
+    disk("soil",12,.65,.04,0x482f23,0x764527,0xc38349);
+    // Model axes are length X, thickness Y and width Z centred on the piece.
+    extra("limb",tri=>{
+        function ring(end,i,r=.5) {
+            const a=TAU*i/9;
+            return [.5*end,r*cos(a),r*sin(a)];
+        }
+        for(let i=0;i<9;i++){
+            const a=ring(-1,i),b=ring(-1,i+1),c=ring(1,i),d=ring(1,i+1);
+            const shade=color([0x945024,0x844622,0x693518,0xa06531][i%4]);
+            tri(a,b,c,shade);tri(c,b,d,shade);
+            for(const e of [-1,1]){
+                const n=[e,0,0],end=[e*.5,0,0];
+                const p=ring(e,i,.35),q=ring(e,i+1,.35);
+                tri(ring(e,i),p,q,color(0xdeb078),n);
+                tri(q,ring(e,i+1),ring(e,i),color(0xd99551),n);
+                tri(end,p,q,color(0xbf7237),n);
+            }
+        }
+    });
+    extra("bark",tri=>{
+        // Irregular fibre patches on a single rough flake. Splits at the edges
+        // stay within the 1 cm grazing margin used for the rain measurements.
+        const oldSeed=seed;
+        const cols=9,rows=16,grid=[];
+        for(let i=0;i<=cols;i++){
+            const strip=[];
+            for(let j=0;j<=rows;j++){
+                const x=i===0?-.5+rnd()*.004:i===cols?.5-rnd()*.004:(i+rnd()*.7-.35)/cols-.5;
+                const z=j===0?-.5+rnd()*.007:j===rows?.5-rnd()*.007:(j+rnd()*.83-.415)/rows-.5;
+                strip.push([x,.40+.1*rnd(),z]);
+            }
+            grid.push(strip);
+        }
+        const lower=p=>[p[0],-.5,p[2]];
+        function rim(a,b,n){
+            const tint=color(0x93532b,.72+rnd()*.46);
+            tri(a,b,lower(b),tint,n);
+            tri(a,lower(a),lower(b),tint,n);
+        }
+        for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+            const a=grid[i][j],b=grid[i+1][j],c=grid[i][j+1],d=grid[i+1][j+1];
+            const grain=sin((i*.55+j*4.8))+cos(i*.38-j*.8);
+            const moss=(i-2)**2+(j-2.5)**2<6+rnd()*3||(i-8)**2+(j-12)**2<4+rnd()*5;
+            const base=moss?0x8b9b36:grain<-.72?0x6a391e:grain<.6?0x91502b:0xab6336;
+            tri(a,c,b,color(base,.87+rnd()*.25),up);
+            tri(b,c,d,color(base,.87+rnd()*.25),up);
+            tri(lower(a),lower(b),lower(c),color(0xbc7c42),[0,-1,0]);
+            tri(lower(b),lower(c),lower(d),color(0xbf7f46),[0,-1,0]);
+            if(!i)rim(a,c,[-1,0,0]);
+            if(!j)rim(a,b,[0,0,-1]);
+            if(i===cols-1)rim(b,d,[1,0,0]);
+            if(j===rows-1)rim(c,d,[0,0,1]);
+        }
+        seed=oldSeed;
+    });
+    extra("fire",tri=>{
+        for(let i=0;i<6;i++) {
+            const pt=j=>[cos(j*TAU/6),.32,sin(j*TAU/6),color(0xff9b0a)];
+            tri([0,0,0],pt(i),pt(i+1),color(0xffee41),up);
+            tri([.27,1,.04],pt(i),pt(i+1),color(0xff4002),up);
+        }
+    });
+    extra("drop",tri=>{
+        tri([-.009,0,0],[.009,0,0],[0,1,0],color(0xd3f3ff),up);
+        tri([0,0,-.009],[0,0,.009],[0,1,0],color(0xd3f3ff),up);
+    });
+    for (const [name,tint] of [["blocked",0x62eeff],["open",0xffcc48]]) {
+        extra(name,tri=>{
+            const point=(i,r,y)=>[cos(TAU*i/5)*r,y,sin(TAU*i/5)*r];
+            for(let i=0;i<5;i++){
+                const a=point(i,.006,0),b=point(i+1,.006,0);
+                const c=point(i,.006,1),d=point(i+1,.006,1);
+                tri(a,b,c,color(tint),up);tri(b,c,d,color(tint),up);
+                tri([0,0,0],point(i,.028,.04),point(i+1,.028,.04),color(tint),up);
+            }
+        });
+    }
+    const data=new Uint8Array(parts.reduce((n,p)=>p.length+n,0));
+    at=0;
+    for(const block of parts){data.set(block,at); at+=block.length;}
+    new DataView(data.buffer).setUint32(4,total,true);
+
+
+    // Basis columns followed by origin. Compose joint transforms before scaling.
+    function xf(x,y,z,yaw=0,tilt=0,roll=0) {
+        const a=cos(yaw),b=sin(yaw),c=cos(tilt),d=sin(tilt),e=cos(roll),f=sin(roll);
+        return [a*e+b*d*f,c*f,-b*e+a*d*f, -a*f+b*d*e,c*e,b*f+a*d*e, b*c,-d,a*c, x,y,z];
+    }
+    function joint(root,local) {
+        const out=[];
+        for(let i=0;i<12;i+=3)for(let k=0;k<3;k++){
+            out.push(root[k]*local[i]+root[k+3]*local[i+1]+root[k+6]*local[i+2]+(i===9?root[k+9]:0));
+        }
+        return out;
+    }
+    let draw=[];
+    function add(name,m,w=1,h=w,d=w){
+        draw.push([meshes[name],...m.map((v,i)=>i<3?v*w:i<6?v*h:i<9?v*d:v)]);
+    }
+    function shade(x,z,r,d=r,y=0,yaw=0){
+        add("shade",xf(x,y+.017,z,yaw),r,1,d);
+    }
+    add("meadow",xf(0,0,0));
+    const treeX=-6.75,treeZ=-2.59;
+    add("oak",xf(treeX,0,treeZ),1.08); shade(treeX,treeZ,2.1);
+    // Keep tree trunks clear of the experiment. Cull scenery between eye and target.
+    const scenery=[];
+    for(let i=0;i<490;i++){
+        const angle=i*2.39996, r=8.5+Math.sqrt(i)*1.34;
+        const x=cos(angle)*r,z=sin(angle)*r;
+        if(hypot(x-treeX,z-treeZ)<3)continue;
+        const y=elevation(x,z), type=rnd()<.48?"pine":rnd()<.88?"oak":"rock";
+        const s=(type==="rock"?.4:.72)+rnd()*.68;
+        const start=draw.length;
+        add(type,xf(x,y-.15,z,rnd()*TAU),s);
+        if(y<.1)shade(x,z,1.93*s,1.93*s,y);
+        scenery.push({x,z,poses:draw.splice(start)});
+    }
+    for(let i=0;i<64;i++){
+        const a=rnd()*TAU,r=7.1+rnd()*3,x=r*cos(a),z=r*sin(a);
+        const size=.28+rnd()*.6;
+        add(i%4?"rock":"bush",xf(x,elevation(x,z)-.07,z,rnd()*TAU),size);
+        shade(x,z,1.3*size);
+    }
+    for(let i=0;i<520;i++){
+        const x=rnd()*24-12,z=rnd()*20-10;
+        const s=.45+.6*rnd();
+        add(rnd()<.09?"flowers":"grass",xf(x,elevation(x,z),z,rnd()*TAU),s);
+    }
+    const field=draw;
+    const drops=Array.from({length:650},()=>[rnd()*16-8,rnd()*15-7.5,rnd(),rnd()]);
+    function rig(state,previous,idx,t,alpha){
+        const p=31+52*idx, prefix=idx?"b_":"a_", act=state[p+2];
+        const from=k=>mix(previous[p+k],state[p+k],alpha)/100;
+        const x=from(0),z=from(1), yaw=Math.atan2(state[p+6],state[p+7]);
+        const gait=[1,3,5,8,10].includes(act)?sin(t*1.04)*.55:0;
+        const remaining=state[p+3], held=state[p+18];
+        const lift=act===6?1-clamp((remaining+1-alpha)/14,0,1):0;
+        const target=state[p+14],top=target>0?135+(target-1)*19:0;
+        const height=top?(state[top+2]+state[top+(state[top+7]>=2?4:6)])/100:0;
+        const highCarry=held&&height>1.45&&state[p+17]<2;
+        const bending=act===9?.59+.21*sin(t*1.8):act===4?.72*sin(PI*remaining/9):0;
+        const body=xf(x,.44+abs(gait)*.047-bending*.18,z,yaw,act===13?1.55:bending);
+        const root=xf(x,body[10],z,yaw);
+        shade(x,z,.58,.54,idx*.002);
+        add(prefix+"body",body);
+        add(prefix+"head",joint(body,xf(0,.478,.012,.06*sin(t*.097),-.12+.06*sin(t*.22))));
+        for(const e of [-1,1]){
+            const side=e===1?"l":"r";
+            let swing=.63*gait*e-.08;
+            if(held)swing=highCarry?-2.91:-1.52-lift*1.15;
+            else if(act===2&&e===-1)swing=-2.1;
+            else if(act===9||act===4)swing=-1.12-.32*sin(t*1.7);
+            else if(act===12)swing=-.75+e*.39*sin(t);
+            add(prefix+side+"arm",joint(body,xf(.235*e,.406,0,0,swing,.206*e)));
+            add(prefix+side+"leg",joint(root,xf(.103*e,0,0,0,-gait*e)));
+        }
+        if(!held)return;
+        const j=135+19*(held-1), pose=state[p+17];
+        const w=state[j+4]/100,h=state[j+6]/100,d=state[j+5]/100;
+        // Approach from the hands. The final pose and any subsequent slip are
+        // supplied by the simulation. The viewer has no control over either.
+        const tx=state[p+15]/100,tz=state[p+16]/100;
+        const angle=-(pose%2)*PI/2;
+        const reach=highCarry?min(2.12,height+h/2+.065):.92;
+        const forward=highCarry?.04:.38+d*.43;
+        const fromY=mix(reach,min(2.12,height+(pose<2?h:w)/2),lift);
+        const aim=yaw+Math.atan2(sin(angle-yaw),cos(angle-yaw))*lift;
+        const turn=(pose>=2?lift:0)*PI/2;
+        add(state[j+3]?"bark":"limb",xf(mix(x+sin(yaw)*forward,tx,lift),fromY,
+            mix(z+cos(yaw)*forward,tz,lift),aim,0,turn),w,h,d);
+    }
+    // Display the same single surface that intercepted the most paths.
+    // A neighbouring object cannot fill in the gaps in the best surface.
+    function showPaths(v,p){
+        const x=v[p]/100,z=v[p+1]/100;
+        const paths=[];
+        for(let i=-16;i<=16;i+=8)for(let k=-16;k<=16;k+=8){
+            if(i*i+k*k<=18*18)paths.push([i,k]);
+        }
+        let best=null,high=0,count=0;
+        for(let j=135;j<439;j+=19){
+            if(v[j+11]||v[j+16]||v[j+2]<166)continue;
+            const pose=v[j+7],w=v[j+(pose>=2?6:4)],d=v[j+5];
+            const mask=paths.map(([i,k])=>2*abs(v[p]+i-v[j])<(pose%2?d:w)
+                && 2*abs(v[p+1]+k-v[j+1])<(pose%2?w:d));
+            const n=mask.filter(Boolean).length;
+            if(n<=count)continue;
+            best=mask;count=n;
+            high=(v[j+2]+v[j+(pose>=2?4:6)])/100;
+        }
+        paths.forEach(([i,k],index)=>{
+            const hit=best&&best[index],y=hit?high:1.62;
+            add(hit?"blocked":"open",xf(x+i/100,y,z+k/100),1,Math.max(.5,2.95-y),1);
+        });
+    }
+    // Predict the sideways slide for the animation only. The next settled
+    // pose always comes directly from the simulation's ground contacts.
+    function slide(v,j,x,z,w,d,h){
+        const xs=[x],zs=[z],bounds=[];
+        for(let i=135;i<439;i+=19){
+            if(i===j||v[i+11]||v[i+16]||v[i+2]>=h*100)continue;
+            const pose=v[i+7],a=v[i+(pose>=2?6:4)],b=v[i+5];
+            const dx=(w+(pose%2?b:a)/100)/2,dz=(d+(pose%2?a:b)/100)/2;
+            const left=v[i]/100-dx,right=v[i]/100+dx,near=v[i+1]/100-dz,far=v[i+1]/100+dz;
+            xs.push(left,right);zs.push(near,far);bounds.push([left,right,near,far]);
+        }
+        let best=Infinity,landing=[x,z];
+        for(const u of xs)for(const r of zs){
+            const sq=(x-u)**2+(z-r)**2;
+            if(sq>=best||bounds.some(b=>u>b[0]&&u<b[1]&&r>b[2]&&r<b[3]))continue;
+            if(!sq)return landing;
+            best=sq;landing=[u,r];
+        }
+        return landing;
+    }
+    function view(v,prev,alpha,cam,started,rays) {
+        const t=max(0,v[1]-(1-alpha)), rain=v[3]/85;
+        draw=field.slice();
+        const [cx,cy,cz,ax,ay,az]=cam;
+        const dx=cx-ax,dz=cz-az,dist2=dx*dx+dz*dz;
+        for(const tree of scenery){
+            const x=tree.x-ax,z=tree.z-az, along=(x*dx+z*dz)/max(.001,dist2);
+            if(along>0&&along<1.15&&along*cy<7&&hypot(x-along*dx,z-along*dz)<2.9) continue;
+            if(along>1.3&&cy<8) continue;
+            draw.push(...tree.poses);
+        }
+        if(started&&t<330){
+            for(let j=0;j<20;j++){
+                const a=j*2.4,r=.46+j%3*.15, k=min(1,(330-t)/90)*(.75+.23*sin(t*.69+j));
+                add("fire",xf(treeX+cos(a)*r,.14+(j%4)*.68,treeZ+sin(a)*r,a),.5*k,2.12*k,.5*k);
+            }
+        }
+        for(let i=535;i<559;i+=4) {
+            const x=v[i]/100,z=v[i+1]/100,s=.56+v[i+2]*.078;
+            shade(x,z,s*1.16);
+            add(v[i+3]?"fruit":"bush",xf(x,0,z,i),s);
+        }
+        for(let i=439;i<535;i+=4)if(v[i+2]) {
+            add("soil",xf(v[i]/100,.026,v[i+1]/100),.26,1,.26);
+        }
+        const surfaces=[];
+        for(let j=135;j<439;j+=19){
+            if(v[j+11])continue;
+            let x=v[j]/100,y=v[j+2]/100,z=v[j+1]/100;
+            const pose=v[j+7],vertical=pose>=2, yaw=-PI/2*(pose%2);
+            const w=v[j+4]/100,d=v[j+5]/100,h=v[j+6]/100;
+            const roll=vertical?PI/2:0, halfway=vertical?w/2:h/2;
+            let turn=roll;
+            y+=halfway;
+            if(v[j+16]){
+                const f=(10-v[j+16]+alpha)/10;
+                turn=roll*(1-v[j+17]*f*f);
+                if(vertical){
+                    x+=cos(turn)*w/2*cos(yaw);
+                    z-=cos(turn)*w/2*sin(yaw);
+                    y=max(h/2,y-w/2+w/2*sin(turn)+abs(cos(turn))*h/2);
+                }else{
+                    const landing=slide(v,j,x,z,pose?d:w,pose?w:d,h);
+                    x=mix(x,landing[0],min(1,f/.35));
+                    z=mix(z,landing[1],min(1,f/.35));
+                    y=mix(y,h/2,max(0,(f-.35)/.65)**2);
+                }
+            }else{
+                const a=(vertical?h:w)/2;
+                surfaces.push([x,z,y+halfway,pose%2?d/2:a,pose%2?a:d/2]);
+            }
+            shade(x,z,(vertical?h:w)*.77+.11,d*.84+.15,.004,yaw);
+            add(v[j+3]?"bark":"limb",xf(x,y,z,yaw,0,turn),w,h,d);
+        }
+        rig(v,prev,0,t,alpha); rig(v,prev,1,t,alpha);
+        if(rays){showPaths(v,31);showPaths(v,83);}
+        if(rain&&!rays){
+            for(let n=0;n<drops.length*rain;n++){
+                const [x,z,r,s]=drops[n], y=6.7*(1-(r+t*.112)%1);
+                if(y<elevation(x,z))continue;
+                let hit=0;
+                for(const b of surfaces)if(abs(b[0]-x)<=b[3]&&abs(b[1]-z)<=b[4])hit=max(hit,b[2]);
+                if(y<hit)continue;
+                add("drop",xf(x,y,z),1,.10+.21*s,1);
+            }
+        }
+        return {cam,wet:[rain,started?max(0,1-t*.27):0],draw};
+    }
+    return {meshes:data,view};
+}
+
+// The page controls only observation, time and the opening lightning strike.
+// Engines receive a seed and integer step counts, never each other's state.
+(async function main() {
+    const $=id=>document.getElementById(id);
+    async function bytes(url) {
+        const response=await fetch(url);
+        if (!response.ok) throw new Error("Could not load "+url.split("?")[0]);
+        return response.arrayBuffer();
+    }
+    const [compiled,art]=await Promise.all([
+        bytes("world.wasm?v=4f5e298fa381").then(b=>WebAssembly.instantiate(b)),
+        bytes("models.bin?v=194ac2f21c13")
+    ]);
+    const wasm=compiled.instance.exports;
+    const cState=new Int32Array(wasm.memory.buffer,wasm.state(),wasm.length());
+    const valley=createValley(new Uint8Array(art));
+    const render=createRainGL($("cView"),valley.meshes,wasm);
+    const names=["Eli","Rosella"];
+    const activities=["Thinking","Looking for food","Tasting","Approaching wood","Taking hold","Carrying","Lifting","Watching it settle","Exploring soil","Digging","Walking","Waiting","Talking","Died"];
+    const outcomes=["No memories yet.","A taste eased hunger.","A taste made things worse.","It moved after release.","It stayed in place.","The rain felt lighter here.","The piece slipped away.","Heard a neighbour’s idea.","Doubting a suggestion.","Feeling the rain.","Dug into the soil.","Declined a suggestion."];
+    const pad=n=>String(n).padStart(2,"0");
+    const time=t=>pad(Math.floor(t/600))+":"+pad(Math.floor(t/10)%60)+"."+t%10;
+    const piece=i=>135+(i-1)*19;
+    const person=i=>31+i*52;
+    const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+    const params=new URLSearchParams(location.search);
+    const valid=s=>Number.isSafeInteger(s)&&s>0&&s<2147483647;
+    const demo=9382;
+    let seed=valid(+params.get("seed"))?+params.get("seed"):demo;
+    let active="c",dispatch=null,gdState=null,loading=false,mismatch=false;
+    let started=false,paused=true,searching=false,dirty=true,last=0,carry=0;
+    let v=cState,prev=cState.slice(),focus=-1,mode="",camera;
+    let event=null,run,firstStop,holes,embedded,timer,rays=false;
+    function toast(s,hold=false){
+        clearTimeout(timer);
+        $("toast").textContent=s;
+        $("toast").hidden=!s;
+        if(!hold)timer=setTimeout(()=>$("toast").hidden=true,3500);
+    }
+    function sync(steps,reset=false){
+        if(!dispatch)return;
+        dispatch(reset?{reset:seed,steps}:{steps});
+        gdState=JSON.parse(window.rainState);
+        const diff=cState.findIndex((value,i)=>value!==gdState[i]);
+        if(diff>=0||gdState.length!==cState.length){
+            mismatch=true;
+            searching=false;
+            paused=true;
+            $("match").textContent="Mismatch at "+time(cState[1]);
+            toast("Paused. The two simulations disagree at field "+diff+".",true);
+        }
+        v=active==="c"?cState:gdState;
+    }
+    function sizeCanvas(){
+        const el=$("godotView"), ratio=Math.min(2,window.devicePixelRatio||1);
+        el.width=Math.round(el.clientWidth*ratio);
+        el.height=Math.round(el.clientHeight*ratio);
+        dirty=true;
+    }
+    async function loadGodot(){
+        sizeCanvas();
+        await new Promise((ok,no)=>{
+            const js=document.createElement("script");
+            js.src="../index.js";
+            js.onload=ok;
+            js.onerror=()=>no(new Error("Cannot load Godot"));
+            document.head.append(js);
+        });
+        window.rainMeshes=valley.meshes;
+        const ready=new Promise(ok=>{window.rainAttach=callback=>ok(request=>callback(JSON.stringify(request)));});
+        const engine=new Engine({executable:"../index",canvas:$("godotView"),canvasResizePolicy:0,
+            focusCanvas:false,persistentPaths:[],args:["--main-pack","rain.pck"]});
+        await Promise.all([engine.init("../index"),engine.preloadFile("rain.pck?v=dace2af1e133","rain.pck")]);
+        await engine.start();
+        const send=await ready;
+        dispatch=send;
+        // Recreate this instant in Godot by replaying the world from its seed.
+        let target=cState[1];
+        dispatch({reset:seed});
+        while(target>1000000){
+            dispatch({steps:1000000});
+            target-=1000000;
+        }
+        sync(target);
+    }
+    async function choose(engine){
+        if(loading||searching||active===engine||mismatch)return;
+        loading=true;
+        if(engine==="gd"&&!dispatch){
+            toast("Loading the Godot 3D view…",true);
+            try {
+                await loadGodot();
+                if(!mismatch)toast("");
+            }catch(err){
+                console.error(err);
+                toast("Godot couldn’t load. The C view is still available.");
+                loading=false;
+                return;
+            }
+        }
+        loading=false;
+        if(mismatch)return;
+        active=engine;
+        v=active==="c"?cState:gdState;
+        for(const [which,view,button] of [["c","cView","cEngine"],["gd","godotView","gEngine"]]){
+            $(view).style.visibility=which===active?"visible":"hidden";
+            $(button).classList.toggle("selected",which===active);
+            $(button).setAttribute("aria-pressed",String(which===active));
+        }
+        last=0;
+        dirty=true;
+        refresh();
+    }
+    $("gEngine").onclick=()=>choose("gd");
+    $("cEngine").onclick=()=>choose("c");
+    window.addEventListener("resize",sizeCanvas);
+
+    // Time-stamp changes in the observed stream, including short-lived cover.
+    // These records have no path back to a villager's choices.
+    function observe(w){
+        const t=w[1];
+        for(let i=439;i<535;i+=4){
+            if(w[i+2]&&holes[i]?.depth!==w[i+2])
+                holes[i]={t,x:w[i],z:w[i+1],depth:w[i+2],by:w[i+3]};
+        }
+        for(let i=135;i<439;i+=19){
+            if(w[i+12]===t&&w[i+9]){
+                embedded[i]=Object.values(holes).find(h=>h.depth===w[i+9]&&Math.hypot(w[i]-h.x,w[i+1]-h.z)<=13);
+            }
+        }
+        for(let i=0;i<2;i++){
+            const p=person(i),hits=w[p+23];
+            if(w[3]&&hits&&!firstStop)firstStop={t,hits,who:i};
+            const r=run[i],streak=w[23+i];
+            if(!w[3]||hits!==21)r.full=0;
+            else if(!r.full)r.full=t;
+            if(streak===1)r.low=hits;
+            else if(streak>1)r.low=Math.min(r.low,hits);
+        }
+        if(w[17]===t){
+            const who=w[11]-1,cap=piece(w[12]),base=w[15]?piece(w[15]):-1;
+            const r=run[who],other=1-who;
+            const both=r.low===21&&run[other].low===21&&w[23+other]>=51&&w[21+other]===w[12];
+            event={who,both,by:w[13]-1,at:t,start:w[10],release:w[16],hits:w[14],low:r.low,
+                full:both?Math.max(r.full,run[other].full):r.full,cap:w[cap+3]?"bark":"a limb",height:w[cap+2],
+                support:base<0?null:{t:w[base+12],by:w[base+10]-1,depth:w[base+9],hole:embedded[base],
+                    type:w[base+3]?"bark":"limb"},pose:w[cap+7],x:w[cap]/100,z:w[cap+1]/100};
+        }
+    }
+    function step(n){
+        const then=cState[1];
+        prev=v.slice();
+        for(let i=0;i<n;i++){
+            if(wasm.advance(1)!==0){
+                paused=true;
+                searching=false;
+                toast("This world reached its time limit. Choose another seed.");
+                break;
+            }
+            observe(cState);
+            if(cState[17]===cState[1])break;
+        }
+        sync(cState[1]-then);
+        dirty=true;
+        if(event&&event.at===cState[1]&&!mismatch){
+            searching=false;
+            paused=true;
+            carry=0;
+            toast("");
+            showEvent();
+        }
+        refresh();
+    }
+    function reset(){
+        if(loading||mismatch)return;
+        started=false;paused=true;searching=false;
+        event=firstStop=null;
+        holes={};embedded={};run=[{},{}];
+        last=carry=0;
+        wasm.reset(seed);sync(0,true);
+        v=active==="c"?cState:gdState;prev=v.slice();
+        $("seedText").textContent="Seed "+seed;
+        $("seed").value=seed;
+        toast("");overview();refresh();
+    }
+    function begin(){
+        started=true;paused=false;last=0;dirty=true;refresh();
+    }
+    function replay(){
+        const win=event;
+        if(!win||loading||mismatch)return;
+        reset();
+        // Watch the lift, release and settling period at normal speed.
+        const start=Math.max(0,win.release-58);
+        begin();
+        step(start);
+        $("rate").value="1";
+        camera={yaw:win.pose%2?-.83:.2,pitch:.34,zoom:9,x:win.x,z:win.z,y:1};
+    }
+    async function find(){
+        if(loading||mismatch)return;
+        if(searching){searching=false;toast("");refresh();return;}
+        if(event){
+            if(event.at!==v[1]){
+                const stop=event.at;
+                reset();begin();step(stop);
+            }else showEvent();
+            return;
+        }
+        if(!started)begin();
+        paused=true;
+        searching=true;
+        const end=v[1]+18000;
+        while(searching&&v[1]<end){
+            toast("Looking for cover · "+time(v[1]),true);
+            step(Math.min(180,end-v[1]));
+            await new Promise(ok=>requestAnimationFrame(ok));
+        }
+        if(searching){
+            searching=false;
+            toast("No sustained cover in the next 30 simulated minutes. Try another seed or keep watching.");
+        }
+        refresh();
+    }
+    function overview(){
+        camera={yaw:.395,pitch:.565,zoom:15.8,x:0,z:0,y:.66};
+        focus=-1;mode="";dirty=true;rays=false;
+        $("panel").hidden=true;
+        refresh();
+    }
+    function follow(i){
+        if(focus===i&&mode==="inspect"){overview();return;}
+        focus=i;mode="inspect";dirty=true;rays=false;
+        camera.pitch=.28;camera.zoom=7.6;camera.y=1;
+        $("panel").hidden=false;
+        $("eventButtons").hidden=true;
+        refresh();
+    }
+    function addRow(when,note){
+        const row=document.createElement("div");
+        row.className="record";
+        const mark=document.createElement("b");
+        mark.textContent=time(when);
+        row.append(mark,note);
+        $("records").append(row);
+    }
+    function showEvent(){
+        focus=-1;mode="event";dirty=true;rays=false;
+        const {who,by,both,at,start,release,low,hits,cap,full,height,support,x,z,pose}=event;
+        camera={yaw:pose%2?-.87:.19,pitch:.195,zoom:6.85,x,z,y:1.04};
+        $("eyebrow").textContent="First cover  ·  "+time(at);
+        $("heading").textContent=both?"Both stayed dry":low===21?names[who]+" stayed dry":"Less rain on "+names[who];
+        $("summary").textContent=both?"21 of 21 paths blocked above each head for five seconds.":
+            (low===21?"All 21":(low===hits?low:"At least "+low)+" of 21")+" rain paths blocked for five seconds.";
+        $("records").replaceChildren();
+        const hole=support?.hole;
+        if(hole)addRow(hole.t,names[hole.by-1]+" dug "+hole.depth+" cm");
+        if(support?.t)addRow(support.t,names[support.by]+(support.depth?" planted a ":" set a ")+support.type);
+        addRow(release,names[by]+" placed "+cap);
+        if(full&&full>=release&&full<=start)addRow(full,both?"Both felt no rain":names[who]+" felt no rain");
+        addRow(start,"Five-second check began");
+        $("details").textContent="Clearance "+(height/100).toFixed(2)+" m · "+(low===21?"Full cover":"Partial cover");
+        $("panel").hidden=false;
+        $("eventButtons").hidden=false;
+        refresh();
+    }
+    function inspect(){
+        const p=person(focus),hint=v[p+35];
+        $("eyebrow").textContent="Watching "+names[focus];
+        $("heading").textContent=activities[v[p+2]];
+        $("summary").textContent=outcomes[v[p+20]]||"";
+        const rain=v[3]?v[p+23]+" of 21 rain paths blocked":"No rain";
+        const dry=v[p+42]?" · Felt drier at "+time(v[p+42]):"";
+        const idea=hint?" · "+(hint<0?"Warned against ":"Heard to try ")+
+            (Math.abs(hint)>4?"bark":"a limb")+((Math.abs(hint)-1)%4>1?" upright":" flat"):"";
+        $("records").textContent=rain+dry+(firstStop?.who===focus?" · First blocked drop at "+time(firstStop.t):"");
+        $("details").textContent="Curiosity "+v[p+10]+" · Trust "+v[p+11]+" · IQ "+v[p+12]+
+            " · Hunger "+Math.round(v[p+8]/10)+"% · "+v[p+38]+" placements · "+v[p+39]+
+            " failed trials · "+v[p+37]+" ideas accepted"+idea;
+    }
+    function refresh(){
+        $("time").textContent=time(v[1]);
+        $("weatherText").textContent=v[3]===85?"Heavy rain":v[3]?"Rain":"Clear skies";
+        if($("weather").dataset.kind!==String(v[3])){
+            $("weather").dataset.kind=v[3];
+            $("weather").classList.toggle("wet",!!v[3]);
+            $("weather").innerHTML=v[3]?'<path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 1 4 4 0 0 1 1 8M8 14l-2 5m7-5-3 7m7-4-1 3"/>':
+                '<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>';
+        }
+        $("match").hidden=!dispatch;
+        if(dispatch&&!mismatch)$("match").textContent="✓ Both match · "+v.length+" values";
+        $("pause").disabled=!started||searching||mismatch;
+        $("pause").setAttribute("aria-label",paused?"Resume":"Pause");
+        $("pause").firstChild.innerHTML=paused?'<path d="m6 4 13 8-13 8z" fill="currentColor"/>':'<path d="M8 5v14M16 5v14" stroke-width="4"/>';
+        $("skip").querySelector("span").textContent=searching?"Cancel":event?"First cover":"Find first cover";
+        $("skip").classList.toggle("bright",started);
+        $("skip").hidden=mode==="event";
+        $("paths").hidden=mode!=="event";
+        $("paths").textContent=rays?"Hide rain paths":"Show rain paths";
+        $("start").hidden=started;
+        $("gEngine").disabled=$("cEngine").disabled=searching;
+        for(let i=0;i<2;i++){
+            const el=$(i?"b":"a"),p=person(i);
+            el.querySelector("small").textContent=activities[v[p+2]];
+            el.classList.toggle("active",focus===i);
+        }
+        if(mode==="inspect")inspect();
+        dirty=true;
+    }
+    function playPause(){
+        if(!started||searching||mismatch)return;
+        if(mode==="event")overview();
+        paused=!paused;last=0;refresh();
+    }
+    $("start").onclick=begin;
+    $("skip").onclick=find;
+    $("paths").onclick=()=>{
+        rays=!rays;
+        camera.pitch=rays?.49:.195;
+        $("summary").textContent=rays?"Blue stops · Gold gets through. Eli "+v[54]+"/21, Rosella "+v[106]+"/21 blocked.":"";
+        if(!rays)showEvent();
+        refresh();
+    };
+    $("pause").onclick=playPause;
+    $("continue").onclick=playPause;
+    $("replay").onclick=replay;
+    $("restart").onclick=reset;
+    $("home").onclick=overview;
+    $("close").onclick=()=>{
+        mode="";focus=-1;rays=false;
+        $("panel").hidden=true;
+        refresh();
+    };
+    $("a").onclick=()=>follow(0);
+    $("b").onclick=()=>follow(1);
+    $("settings").onclick=()=>{
+        if(searching||loading)return;
+        paused=true;
+        refresh();
+        $("seeds").showModal();
+    };
+    $("cancel").onclick=()=>$("seeds").close();
+    function openSeed(s){
+        if(!valid(s))return;
+        seed=s;
+        $("seeds").close();
+        history.replaceState(null,"","?seed="+seed);
+        reset();
+    }
+    $("choose").onsubmit=e=>{e.preventDefault();openSeed(+$("seed").value);};
+    $("demo").onclick=()=>openSeed(demo);
+    $("pair").onclick=()=>openSeed(7800);
+    $("random").onclick=()=>openSeed(1+Math.floor(Math.random()*2147483646));
+    window.onkeydown=e=>{
+        if($("seeds").open||/BUTTON|SELECT|INPUT/.test(e.target.tagName))return;
+        if(e.code==="Space"){e.preventDefault();if(started)playPause();else begin();}
+        else if(e.key==="Escape")overview();
+    };
+    function zoom(factor){
+        camera.zoom=clamp(camera.zoom*factor,3.8,24);
+        dirty=true;
+    }
+    $("plus").onclick=()=>zoom(.82);
+    $("minus").onclick=()=>zoom(1.22);
+    const touches=new Map(),world=$("world");
+    const span=()=>{
+        const [a,b]=Array.from(touches.values());
+        return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]));
+    };
+    world.onwheel=e=>{e.preventDefault();zoom(Math.exp(.001*e.deltaY));};
+    world.onpointerdown=e=>{
+        world.setPointerCapture(e.pointerId);
+        touches.set(e.pointerId,[e.clientX,e.clientY]);
+    };
+    world.onpointermove=e=>{
+        const old=touches.get(e.pointerId);
+        if(!old)return;
+        const before=touches.size===2?span():0;
+        touches.set(e.pointerId,[e.clientX,e.clientY]);
+        if(before)zoom(before/span());
+        else{
+            camera.yaw-=(e.clientX-old[0])*.009;
+            camera.pitch=clamp(camera.pitch+(e.clientY-old[1])*.006,.035,1.49);
+            dirty=true;
+        }
+    };
+    world.onlostpointercapture=world.onpointercancel=world.onpointerup=e=>touches.delete(e.pointerId);
+    function eye(){
+        const {yaw,pitch,y}=camera,s=Math.sin(yaw),c=Math.cos(yaw);
+        const ratio=innerWidth/innerHeight,portrait=ratio<.86;
+        const distance=camera.zoom*(portrait?(mode?1.65:1.47):1);
+        if(focus>=0){
+            camera.x=v[person(focus)]/100;
+            camera.z=v[person(focus)+1]/100;
+        }
+        const offset=!mode||portrait?0:Math.min(.11,($("panel").offsetWidth/innerWidth)*.34)*distance;
+        const x=camera.x-c*offset,z=camera.z+s*offset;
+        const h=y-(mode&&portrait?distance*.075:0);
+        const radius=distance*Math.cos(pitch);
+        return [x+radius*s,h+distance*Math.sin(pitch),z+radius*c,x,h,z];
+    }
+    function frame(ms){
+        const delta=last?Math.min(350,ms-last):0;
+        last=ms;
+        const live=started&&!paused&&!loading&&!searching&&!document.hidden&&!mismatch;
+        if(live){
+            carry+=delta*Number($("rate").value)/100;
+            const n=Math.floor(carry);
+            if(n){carry-=n;step(n);}
+        }
+        if((dirty||live)&&!searching){
+            const packet=valley.view(v,prev,live&&!paused?carry:1,eye(),started,rays);
+            if(active==="c")render(packet);
+            else dispatch(packet);
+            dirty=false;
+        }
+        requestAnimationFrame(frame);
+    }
+    reset();
+    $("boot").hidden=true;
+    requestAnimationFrame(frame);
+    if(params.get("engine")==="godot")await choose("gd");
+})().catch(err=>{
+    console.error(err);
+    document.getElementById("loadText").textContent=err.message+" Please reload in a WebGL 2 browser.";
+});
+
+</script>
+</body>
+</html>
