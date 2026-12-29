@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#102b30">
+	<meta name="description" content="Light one tree. Watch a village learn to live together. Listen to prayers and send dreams.">
+	<title>Little Bit Kingdoms</title>
+	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	<style>
+		@font-face {
+			font-family: Noto;
+			src: url("NotoSerif-Bold.ttf");
+			font-weight: 700;
+			font-display: swap;
+		}
+		@font-face {
+			font-family: Quicksand;
+			src: url("Quicksand-Bold.ttf");
+			font-weight: 700;
+			font-display: swap;
+		}
+		:root {
+			--pine: #102b30;
+			--cream: #fff3d4;
+			--gold: #ffda84;
+			--edge: clamp(10px, 2vmin, 24px);
+		}
+		* { box-sizing: border-box }
+		body {
+			margin: 0;
+			background: var(--pine);
+			color: var(--cream);
+			font: 700 16px/1.45 Quicksand, sans-serif;
+			overscroll-behavior: none;
+			overflow: hidden;
+		}
+		#canvas {
+			display: block;
+			touch-action: none;
+			outline: none;
+		}
+		#cover {
+			position: fixed;
+			inset: 0;
+			overflow: auto;
+			background: var(--pine);
+			text-align: center;
+			isolation: isolate;
+		}
+		#cover::before, #cover::after {
+			content: "";
+			position: fixed;
+			z-index: -1;
+		}
+		#cover::before {
+			inset: 0 -12% 0 26%;
+			background:
+				linear-gradient(90deg, var(--pine), #102b30e8 11%, #102b3099 20%, transparent 41%),
+				linear-gradient(transparent 75%, #19232777),
+				url("willowford.jpg") center / cover;
+		}
+		#cover::after {
+			inset: var(--edge);
+			border: 1px solid #e8c6779c;
+			border-radius: 12px;
+			box-shadow: 0 0 0 1px #171e2444, 0 0 70px 20px #071a2066;
+		}
+		#title {
+			width: 51%;
+			min-height: 100%;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			padding: calc(var(--edge) + 1em) 0;
+			font-size: min(1.38vw, 2.45vh, 26px);
+			text-shadow: 0 2px 6px #0e2024;
+		}
+		#crest { width: 18em; color: var(--gold); filter: drop-shadow(0 4px 4px #08171a88) }
+		h1 {
+			margin: .05em 0 .22em;
+			font: 700 4.65em/1.12 Noto, Georgia, serif;
+			letter-spacing: -.035em;
+			text-shadow: 0 .034em #673f20, 0 .09em .2em #08171a;
+		}
+		h1 span {
+			display: block;
+			font-size: .68em;
+			color: var(--gold);
+			letter-spacing: -.022em;
+		}
+		p { margin: 0 }
+		#story { font-size: 1.12em }
+		#actions {
+			max-width: 88%;
+			margin: 2em 0 1.55em;
+			min-height: 3.55em;
+			display: flex;
+			align-items: center;
+			gap: .85em;
+		}
+		button {
+			cursor: pointer;
+			min-height: 42px;
+			height: 3.55em;
+			border: 2px solid #ebc479;
+			border-radius: 1.3em;
+			font: inherit;
+			background: linear-gradient(#365653, #17363a);
+			color: var(--cream);
+			box-shadow: inset 0 0 0 2px #16262a80, 0 3px #714423, 0 5px 12px #071719b3;
+		}
+		button:not([hidden]) {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: .65em;
+		}
+		button:hover { filter: brightness(1.14) }
+		button:active { transform: translateY(2px) }
+		:focus-visible { outline: 3px solid #edfffa; outline-offset: 4px }
+		#play {
+			width: 11em;
+			background: linear-gradient(#ffebaa, #f8c56d 64%, #e8a34b);
+			border-color: #ffeda8;
+			color: #302719;
+		}
+		#play span { font: 700 1.35em Noto, Georgia, serif }
+		#fullscreen { width: 3.55em; min-width: 42px }
+		#status {
+			width: 22em;
+			overflow-wrap: anywhere;
+			font-size: max(.92em, 14px);
+			color: var(--gold);
+		}
+		@media (prefers-reduced-motion: no-preference) {
+			#status[aria-busy=true] { animation: pulse 1.2s ease-in-out infinite alternate }
+			@keyframes pulse { to { opacity: .7 } }
+		}
+		progress:not([hidden]) {
+			width: 100%;
+			height: .65em;
+			display: block;
+			margin: .6em 0 0;
+			border: 1px solid #c29c58;
+			border-radius: 1em;
+			background: #0a1a1e;
+			overflow: hidden;
+			appearance: none;
+			accent-color: var(--gold);
+		}
+		progress::-webkit-progress-bar { background: #0a1a1e }
+		progress::-webkit-progress-value { background: var(--gold) }
+		progress::-moz-progress-bar { background: var(--gold) }
+		#hints, #gestures, footer {
+			color: #d3e2d6;
+			font-size: max(.84em, 13px);
+		}
+		kbd {
+			font: inherit;
+			color: var(--cream);
+			margin-right: .25em;
+			padding: .08em .48em;
+			border: 1px solid #bdc5aa88;
+			border-radius: .4em;
+			background: #efffef0a;
+		}
+		kbd + kbd { margin-left: 1.2em }
+		#rotate, #gestures { display: none }
+		footer {
+			position: absolute;
+			bottom: calc(var(--edge) + 1.25em);
+			font-size: max(.75em, 13px);
+		}
+		a { color: var(--gold); text-underline-offset: .2em }
+		@media (max-aspect-ratio: 7/5) {
+			#title { font-size: min(1.6vw, 2.45vh, 26px) }
+		}
+		@media (pointer: coarse) {
+			#hints { display: none }
+			#gestures { display: block }
+		}
+		@media (orientation: portrait) {
+			#cover { --lead: 37svh }
+			#cover::before {
+				inset: 0 0 calc(83% - var(--lead));
+				background: linear-gradient(transparent 46%, var(--pine)), url("willowford.jpg") center 48% / cover;
+			}
+			#title {
+				width: 100%;
+				font-size: min(3.75vw, 2svh, 23px);
+				padding-top: var(--lead);
+				justify-content: start;
+			}
+			#story { font-size: 1.16em }
+			footer { position: static; margin-top: 1.2em }
+			#hints { display: none }
+			#rotate { display: block; font-size: max(1em, 13px); color: var(--gold); margin-top: .3em }
+		}
+		@media (orientation: portrait) and (pointer: coarse) {
+			/* Leave room for touch hints and the license link on short screens. */
+			#cover { --lead: clamp(20svh, 46svh - 92px, 36svh) }
+		}
+		@media (max-height: 520px) and (orientation: landscape) {
+			#title { font-size: min(1.8vw, 2.9svh) }
+			#actions { margin: 1.25em 0 }
+			#story, button { font-size: max(1.08em, 11px) }
+			#hints { display: none }
+			#gestures { font-size: clamp(10px, 2.25vw, 13px); margin-bottom: .45em }
+			footer { position: static; font-size: clamp(10px, 2.25vw, 13px) }
+		}
+	</style>
+</head>
+<body>
+	<canvas id="canvas" tabindex="-1" aria-label="Little Bit Kingdoms"></canvas>
+	<main id="cover">
+		<section id="title" aria-labelledby="name">
+			<svg id="crest" viewBox="0 0 224 80" aria-hidden="true">
+				<g id="sprig" fill="currentColor">
+					<path d="M12 40Q54 59 74 40Q52 56 12 40M32 46Q23 31 16 34Q18 43 32 46M48 48Q40 35 33 37Q37 45 48 48M61 46Q57 33 51 35Q51 42 61 46M43 48Q26 48 24 55Q36 56 43 48M60 47Q45 50 42 57Q54 57 60 47"/>
+					<path d="M38 13Q39 23 47 24Q39 25 38 35Q37 25 29 24Q37 23 38 13M6 32L9 36L6 40L3 36Z"/>
+					<circle cx="58" cy="24" r="1.8"/>
+				</g>
+				<use href="#sprig" transform="translate(224 0) scale(-1 1)"/>
+				<image href="index.icon.png" x="72" width="80" height="80"/>
+			</svg>
+			<h1 id="name"><span>Little Bit</span> Kingdoms</h1>
+			<p id="story">Light one tree. Watch a village grow.</p>
+			<div id="actions">
+				<noscript>Turn on JavaScript to play.</noscript>
+				<div id="status" role="status" aria-busy="true" hidden>
+					<p id="message"></p>
+					<progress id="progress" aria-label="Game download"></progress>
+					<a id="retry" href="" hidden>Try again</a>
+				</div>
+				<button id="play" hidden>
+					<svg width="1em" height="1em" viewBox="0 0 18 18" aria-hidden="true">
+						<path fill="currentColor" d="M3 2Q3 0 5 1L16 8Q18 9 16 10L5 17Q3 18 3 16Z"/>
+					</svg>
+					<span>Play</span>
+				</button>
+				<button id="fullscreen" title="Play in fullscreen" aria-label="Play in fullscreen" hidden>
+					<svg width="1.42em" height="1.42em" viewBox="0 0 24 24" aria-hidden="true">
+						<path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>
+					</svg>
+				</button>
+			</div>
+			<p id="hints"><kbd>Esc</kbd> Menu <kbd>?</kbd> Field guide</p>
+			<p id="gestures">Tap a tree · Drag to move · Pinch to zoom</p>
+			<p id="rotate">Turn sideways for a wider view.</p>
+			<footer>Saves stay in this browser &nbsp;·&nbsp; <a href="notices.txt" target="_blank" rel="noopener">Licenses</a></footer>
+		</section>
+	</main>
+	<script src="index.js"></script>
+	<script>
+		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7370556,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		const canvas = document.getElementById('canvas');
+		const cover = document.getElementById('cover');
+		const play = document.getElementById('play');
+		const fullscreen = document.getElementById('fullscreen');
+		const statusBox = document.getElementById('status');
+		const message = document.getElementById('message');
+		const progress = document.getElementById('progress');
+		const retry = document.getElementById('retry');
+		let loading = true;
+		let engine;
+
+		function showStatus(text) {
+			play.hidden = fullscreen.hidden = true;
+			statusBox.hidden = false;
+			message.textContent = text;
+		}
+
+		function fail(reason) {
+			console.error(reason);
+			loading = false;
+			if (document.fullscreenElement === canvas) document.exitFullscreen();
+			cover.hidden = false;
+			progress.hidden = true;
+			showStatus(reason instanceof Error ? reason.message : String(reason));
+			retry.hidden = false;
+			statusBox.setAttribute('aria-busy', 'false');
+		}
+
+		function onProgress(current, total) {
+			if (!loading || !total) return;
+			progress.max = total;
+			progress.value = current;
+			message.textContent = current < total
+				? 'Loading the valley… ' + Math.floor(100 * current / total) + '%'
+				: 'Preparing the valley…';
+		}
+
+		async function load() {
+			showStatus('Loading the valley…');
+			if (location.protocol === 'file:') throw Error('Open the game over HTTPS or on localhost.');
+			if (!window.Engine) throw Error('The game engine did not download. Check your connection.');
+			if (!window.WebAssembly) throw Error('This game needs a browser with WebAssembly.');
+			const missing = Engine.getMissingFeatures({threads: false});
+			if (missing.length) throw Error(missing.join('. '));
+
+			// Preload and compile now. Start the audio and simulation on a user gesture.
+			const pack = config.executable + '.pck';
+			engine = new Engine({
+				...config, canvas, onProgress,
+				args: ['--main-pack', pack, ...config.args],
+				onExit(code) {
+					if (code === 0) location.reload();
+					else fail('The game stopped unexpectedly.');
+				}
+			});
+			await Promise.all([engine.init(config.executable), engine.preloadFile(pack)]);
+			if (!loading) return;
+			loading = false;
+			statusBox.setAttribute('aria-busy', 'false');
+			message.textContent = 'Ready to play';
+			statusBox.hidden = true;
+			play.hidden = false;
+			fullscreen.hidden = !document.fullscreenEnabled;
+		}
+
+		async function start(full) {
+			if (play.hidden) return;
+			progress.hidden = true;
+			showStatus('Entering the valley…');
+			statusBox.setAttribute('aria-busy', 'true');
+			// Give the browser a frame to paint before Godot builds the first scene.
+			await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			if (full) canvas.requestFullscreen().catch(() => canvas.focus());
+			await engine.start();
+			cover.hidden = true;
+			canvas.focus();
+		}
+
+		play.onclick = () => start(false).catch(fail);
+		fullscreen.onclick = () => start(true).catch(fail);
+		document.addEventListener('keydown', event => {
+			if (event.key === 'Enter' && event.target === document.body && !event.repeat) play.click();
+		});
+		// WebAssembly streaming failures can reject outside the engine's load promise.
+		window.addEventListener('unhandledrejection', event => {
+			if (loading) fail(event.reason);
+		});
+		load().catch(fail);
+	</script>
+</body>
+</html>
+
