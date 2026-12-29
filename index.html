@@ -256,7 +256,7 @@
 	</main>
 	<script src="index.js"></script>
 	<script>
-		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7370556,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7371308,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 		const canvas = document.getElementById('canvas');
 		const cover = document.getElementById('cover');
 		const play = document.getElementById('play');
@@ -304,6 +304,11 @@
 
 			// Preload and compile now. Start the audio and simulation on a user gesture.
 			const pack = config.executable + '.pck';
+			// Keep the virtual filename stable. A new export gets a new HTTP
+			// cache key so returning players cannot mix two game revisions.
+			const revision = 'e2e66df702b443d3';
+			const download = /^[0-9a-f]{16}$/.test(revision) ? pack + '?v=' + revision : pack;
+			config.fileSizes[download] = config.fileSizes[pack];
 			engine = new Engine({
 				...config, canvas, onProgress,
 				args: ['--main-pack', pack, ...config.args],
@@ -312,7 +317,7 @@
 					else fail('The game stopped unexpectedly.');
 				}
 			});
-			await Promise.all([engine.init(config.executable), engine.preloadFile(pack)]);
+			await Promise.all([engine.init(config.executable), engine.preloadFile(download, pack)]);
 			if (!loading) return;
 			loading = false;
 			statusBox.setAttribute('aria-busy', 'false');
