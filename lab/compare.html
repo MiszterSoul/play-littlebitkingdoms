@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Clearing · Godot reference</title>
+<canvas id="view" width="32" height="32"></canvas>
+<script src="../index.js"></script>
+<script>
+'use strict';
+(async () => {
+    const engine = new Engine({executable:"../index", canvas:document.querySelector("canvas"),
+        canvasResizePolicy:0, focusCanvas:false, persistentPaths:[], args:["--main-pack","reference.pck"]});
+    await Promise.all([engine.init("../index"),engine.preloadFile("reference.pck?v=dd1386504abbdee8","reference.pck")]);
+    await engine.start();
+})().catch(err => window.LBKResult={error:String(err)});
+</script></html>
