@@ -59,6 +59,10 @@ select option{background:var(--ink)}
 .person.active{background:#ffffff1a}
 .person.active strong{color:var(--gold)}
 #actions{padding:5px}
+#journal.selected{color:var(--ink)}
+#journal svg{color:#efc375}
+#journal.selected svg{color:var(--ink)}
+#records .record{align-items:baseline}
 #hint{position:fixed;bottom:var(--bottom);left:50%;transform:translateX(-50%);border-radius:24px;padding:6px 12px;background:#102e2dd4;font-size:12px;pointer-events:none}
 .panel{position:fixed;padding:16px;left:var(--left);bottom:calc(var(--bottom) + 67px);max-width:304px;width:calc(100% - var(--left) - var(--right));max-height:calc(100% - var(--top) - var(--bottom) - 128px);overflow:auto;overscroll-behavior:contain}
 .close{position:absolute;top:5px;right:5px;color:var(--muted)}
@@ -71,13 +75,13 @@ select option{background:var(--ink)}
 #eventButtons{display:flex;gap:6px;margin-top:12px}
 #eventButtons button{flex:1}
 #continue{background:#ffffff16}
-#toast{position:fixed;left:50%;top:24%;background:#102829f5;transform:translateX(-50%);padding:10px 18px;border-radius:18px;width:max-content;max-width:80%;text-align:center;pointer-events:none}
+#toast{position:fixed;left:50%;top:29%;background:#102829f5;transform:translateX(-50%);padding:10px 18px;border-radius:18px;width:max-content;max-width:80%;text-align:center;pointer-events:none}
 dialog{color:var(--milk);width:min(380px,92vw);padding:21px}
 dialog::backdrop{background:#10282588}
 dialog a{color:var(--gold)}
 input{padding:5px 8px;background:#0c1e1e;border:1px solid var(--line);width:100%;min-width:0;font-size:16px}
 form div{display:flex;gap:6px;margin:10px 0}
-#examples{display:flex;gap:6px;flex-wrap:wrap}#examples button{flex:1;background:#ffffff14}
+#worldChoice{display:flex;gap:6px;flex-wrap:wrap}#worldChoice button{flex:1;background:#ffffff14}
 #boot{position:fixed;inset:0;background:#142f30;display:grid;place-items:center;text-align:center;padding:24px}
 @media(max-width:1100px){#hint{display:none}}
 @media(max-height:520px),(max-width:790px){
@@ -87,6 +91,7 @@ body{font-size:13px}
 .brand{padding:0 5px;gap:4px}.brand img{width:31px;height:31px}
 h1{font-size:16px} h2{font-size:20px}
 small,.small{font-size:11px}
+#seedText{font-size:10px}
 strong{font-size:14px}
 button,select{min-height:36px;padding:0 9px}
 .icon{width:36px}
@@ -104,8 +109,9 @@ button,select{min-height:36px;padding:0 9px}
 }
 @media(max-width:540px){
 #engines{top:calc(var(--top) + 52px)}
-#weather,.brand img{display:block}
+#weather{display:block} .brand img{display:none}
 footer{flex-direction:column}
+#seedText{font-size:10px}
 #actions{order:-1}
 .bar{gap:3px}.person small{min-width:118px}
 .panel{bottom:calc(var(--bottom) + 106px);width:calc(100% - var(--left) - var(--right));max-height:calc(100% - 253px)}
@@ -142,7 +148,8 @@ footer{flex-direction:column}
 </div>
 <div class="bar" id="actions">
  <button id="start" class="bright pill"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg>Light the oak</button>
- <button id="skip" class="pill"><svg viewBox="0 0 24 24"><path d="m3 5 9 7-9 7zM12 5l9 7-9 7z"/></svg><span>Find first cover</span></button>
+ <button id="journal" class="pill" hidden><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm2 0v16m4-11h5m-5 4h4"/></svg>Journal</button>
+ <button id="cover" class="bright" hidden>First cover</button>
  <button id="paths" class="bright" hidden>Show rain paths</button>
 </div>
 </footer>
@@ -151,16 +158,16 @@ footer{flex-direction:column}
 <button class="close icon" id="close" aria-label="Close details"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
 <div class="kicker" id="eyebrow"></div><h2 id="heading"></h2>
 <p id="summary"></p><div id="records"></div><div id="details"></div>
-<div id="eventButtons" hidden><button class="bright" id="replay">Replay</button><button id="continue">Continue</button></div>
+<div id="eventButtons" hidden><button class="bright" id="replay">Replay</button><button id="continue">Back to live</button></div>
 </aside>
 <dialog id="seeds">
 <button class="close icon" id="cancel" aria-label="Close world options"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
 <div class="kicker">Little Bit Kingdoms</div>
-<h2>Two minds in the rain</h2>
-<p>Choose a world. Each pair starts hungry, with no recipes. The observer stops time when a settled piece blocks at least 13 of 21 rain paths over one head for five seconds.</p>
+<h2>Start a new valley</h2>
+<p>Two hungry strangers, empty hands. A different seed changes the grove, the fruit and the villagers. Open a seed again to watch the same start.</p>
 <form id="choose"><label for="seed">World seed</label><div><input id="seed" inputmode="numeric" type="number" min="1" max="2147483646" required><button class="bright">Open</button></div></form>
-<div id="examples"><button id="demo">First cover · 9382</button><button id="pair">Both dry · 7800</button><button id="random">Random seed</button></div>
-<p class="small">These two seeds were picked for their discoveries. Others may never find cover. Both 3D views use the same art. Godot downloads only when chosen.</p>
+<div id="worldChoice"><button id="random">New random valley</button></div>
+<p class="small">Tap a name to follow a villager. The journal records their discoveries as time passes. Changing worlds restarts the simulation. Godot downloads only when chosen.</p>
 <a href="../">Return to the full game</a>
 </dialog>
 <div id="toast" role="status" hidden></div>
@@ -301,6 +308,8 @@ function createRainGL(canvas, meshes, wasm) {
     };
 }
 
+// Offsets in the read-only world snapshot. See sim/world.c and sim/world.gd.
+const glade=Object.freeze({pieces:135,soil:249,fruit:345,trees:361,pulls:427,shade:431,size:435});
 // Both engines consume these meshes in metres. Only the view uses floats.
 function createValley(source) {
     const {sin,cos,PI,max,min,hypot,abs} = Math, TAU=2*PI;
@@ -386,42 +395,32 @@ function createValley(source) {
             }
         }
     });
-    extra("bark",tri=>{
-        // Irregular fibre patches on a single rough flake. Splits at the edges
-        // stay within the 1 cm grazing margin used for the rain measurements.
-        const oldSeed=seed;
-        const cols=9,rows=16,grid=[];
-        for(let i=0;i<=cols;i++){
-            const strip=[];
-            for(let j=0;j<=rows;j++){
-                const x=i===0?-.5+rnd()*.004:i===cols?.5-rnd()*.004:(i+rnd()*.7-.35)/cols-.5;
-                const z=j===0?-.5+rnd()*.007:j===rows?.5-rnd()*.007:(j+rnd()*.83-.415)/rows-.5;
-                strip.push([x,.40+.1*rnd(),z]);
+    // The taper is also used for rain interception in the two simulations.
+    extra("frond",tri=>{
+        for(let l=0;l<10;l++){
+            const rib=i=>[i/10-.5,.48,0];
+            const edge=(i,k)=>[i/10-.5,0,k*(.5-abs(i/10-.5))];
+            for(const side of [-1,1]){
+                const a=rib(l),b=rib(l+1),c=edge(l,side),d=edge(l+1,side);
+                const green=side>0?0x618f29:0x84b535;
+                if(l)tri(a,c,b,color(green,l%3?.86:1.04),up);
+                if(l<9)tri(b,c,d,color(green,l%2?1.12:.94),up);
+                tri(a,[l/10-.5,.5,.012*side],b,color(0xc8d953),up);
             }
-            grid.push(strip);
         }
-        const lower=p=>[p[0],-.5,p[2]];
-        function rim(a,b,n){
-            const tint=color(0x93532b,.72+rnd()*.46);
-            tri(a,b,lower(b),tint,n);
-            tri(a,lower(a),lower(b),tint,n);
-        }
-        for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
-            const a=grid[i][j],b=grid[i+1][j],c=grid[i][j+1],d=grid[i+1][j+1];
-            const grain=sin((i*.55+j*4.8))+cos(i*.38-j*.8);
-            const moss=(i-2)**2+(j-2.5)**2<6+rnd()*3||(i-8)**2+(j-12)**2<4+rnd()*5;
-            const base=moss?0x8b9b36:grain<-.72?0x6a391e:grain<.6?0x91502b:0xab6336;
-            tri(a,c,b,color(base,.87+rnd()*.25),up);
-            tri(b,c,d,color(base,.87+rnd()*.25),up);
-            tri(lower(a),lower(b),lower(c),color(0xbc7c42),[0,-1,0]);
-            tri(lower(b),lower(c),lower(d),color(0xbf7f46),[0,-1,0]);
-            if(!i)rim(a,c,[-1,0,0]);
-            if(!j)rim(a,b,[0,0,-1]);
-            if(i===cols-1)rim(b,d,[1,0,0]);
-            if(j===rows-1)rim(c,d,[0,0,1]);
-        }
-        seed=oldSeed;
     });
+    for(const [i,tint] of [0xe62e25,0x9042bf,0xff8828].entries()){
+        extra("berry"+i,tri=>{
+            const at=(i,h)=>[cos(TAU*i/7)*cos(h),sin(h),sin(TAU*i/7)*cos(h)];
+            for(let i=0;i<7;i++)for(let j=-2;j<2;j++){
+                const a=at(i,j*PI/4),b=at(i+1,j*PI/4);
+                const c=at(i,(j+1)*PI/4),d=at(i+1,(j+1)*PI/4);
+                if(j>-2)tri(a,c,b,color(tint));
+                if(j<1)tri(c,d,b,color(tint));
+            }
+            tri([-.39,.82,.22],[.07,1.08,.32],[.36,.9,.09],color(0xffe6bd),up);
+        });
+    }
     extra("fire",tri=>{
         for(let i=0;i<6;i++) {
             const pt=j=>[cos(j*TAU/6),.32,sin(j*TAU/6),color(0xff9b0a)];
@@ -469,46 +468,48 @@ function createValley(source) {
     function shade(x,z,r,d=r,y=0,yaw=0){
         add("shade",xf(x,y+.017,z,yaw),r,1,d);
     }
-    add("meadow",xf(0,0,0));
-    const treeX=-6.75,treeZ=-2.59;
-    add("oak",xf(treeX,0,treeZ),1.08); shade(treeX,treeZ,2.1);
-    // Keep tree trunks clear of the experiment. Cull scenery between eye and target.
-    const scenery=[];
-    for(let i=0;i<490;i++){
-        const angle=i*2.39996, r=8.5+Math.sqrt(i)*1.34;
-        const x=cos(angle)*r,z=sin(angle)*r;
-        if(hypot(x-treeX,z-treeZ)<3)continue;
-        const y=elevation(x,z), type=rnd()<.48?"pine":rnd()<.88?"oak":"rock";
-        const s=(type==="rock"?.4:.72)+rnd()*.68;
-        const start=draw.length;
-        add(type,xf(x,y-.15,z,rnd()*TAU),s);
-        if(y<.1)shade(x,z,1.93*s,1.93*s,y);
-        scenery.push({x,z,poses:draw.splice(start)});
+    let field,scenery,landscapeSeed=0;
+    function landscape(key){
+        landscapeSeed=seed=key;
+        draw=[];
+        add("meadow",xf(0,0,0));
+        // Keep tree trunks clear of the experiment. Cull scenery between eye and target.
+        scenery=[];
+        for(let i=0;i<490;i++){
+            const angle=i*2.39996, r=8.5+Math.sqrt(i)*1.34;
+            const x=cos(angle)*r,z=sin(angle)*r;
+            const y=elevation(x,z), type=rnd()<.48?"pine":rnd()<.88?"oak":"rock";
+            const s=(type==="rock"?.4:.72)+rnd()*.68;
+            const start=draw.length;
+            add(type,xf(x,y-.15,z,rnd()*TAU),s);
+            if(y<.1)shade(x,z,1.93*s,1.93*s,y);
+            scenery.push({x,z,poses:draw.splice(start)});
+        }
+        for(let i=0;i<31;i++){
+            const a=rnd()*TAU,r=7.8+rnd()*3,x=r*cos(a),z=r*sin(a);
+            const size=.28+rnd()*.6;
+            add(i%4?"rock":"bush",xf(x,elevation(x,z)-.07,z,rnd()*TAU),size);
+            shade(x,z,1.3*size);
+        }
+        for(let i=0;i<458;i++){
+            const x=rnd()*24-12,z=rnd()*20-10;
+            const s=.45+.6*rnd();
+            add(rnd()<.09?"flowers":"grass",xf(x,elevation(x,z),z,rnd()*TAU),s);
+        }
+        field=draw;
     }
-    for(let i=0;i<64;i++){
-        const a=rnd()*TAU,r=7.1+rnd()*3,x=r*cos(a),z=r*sin(a);
-        const size=.28+rnd()*.6;
-        add(i%4?"rock":"bush",xf(x,elevation(x,z)-.07,z,rnd()*TAU),size);
-        shade(x,z,1.3*size);
-    }
-    for(let i=0;i<520;i++){
-        const x=rnd()*24-12,z=rnd()*20-10;
-        const s=.45+.6*rnd();
-        add(rnd()<.09?"flowers":"grass",xf(x,elevation(x,z),z,rnd()*TAU),s);
-    }
-    const field=draw;
     const drops=Array.from({length:650},()=>[rnd()*16-8,rnd()*15-7.5,rnd(),rnd()]);
     function rig(state,previous,idx,t,alpha){
         const p=31+52*idx, prefix=idx?"b_":"a_", act=state[p+2];
         const from=k=>mix(previous[p+k],state[p+k],alpha)/100;
         const x=from(0),z=from(1), yaw=Math.atan2(state[p+6],state[p+7]);
-        const gait=[1,3,5,8,10].includes(act)?sin(t*1.04)*.55:0;
+        const gait=[1,3,5,8,10,14].includes(act)?sin(t*1.04)*.55:0;
         const remaining=state[p+3], held=state[p+18];
         const lift=act===6?1-clamp((remaining+1-alpha)/14,0,1):0;
         const target=state[p+14],top=target>0?135+(target-1)*19:0;
         const height=top?(state[top+2]+state[top+(state[top+7]>=2?4:6)])/100:0;
         const highCarry=held&&height>1.45&&state[p+17]<2;
-        const bending=act===9?.59+.21*sin(t*1.8):act===4?.72*sin(PI*remaining/9):0;
+        const bending=act===15?.12*sin(t*.94):act===9?.59+.21*sin(t*1.8):act===4?.72*sin(PI*remaining/9):0;
         const body=xf(x,.44+abs(gait)*.047-bending*.18,z,yaw,act===13?1.55:bending);
         const root=xf(x,body[10],z,yaw);
         shade(x,z,.58,.54,idx*.002);
@@ -518,6 +519,7 @@ function createValley(source) {
             const side=e===1?"l":"r";
             let swing=.63*gait*e-.08;
             if(held)swing=highCarry?-2.91:-1.52-lift*1.15;
+            else if(act===15)swing=-1.87-.26*sin(t*.94);
             else if(act===2&&e===-1)swing=-2.1;
             else if(act===9||act===4)swing=-1.12-.32*sin(t*1.7);
             else if(act===12)swing=-.75+e*.39*sin(t);
@@ -536,7 +538,7 @@ function createValley(source) {
         const fromY=mix(reach,min(2.12,height+(pose<2?h:w)/2),lift);
         const aim=yaw+Math.atan2(sin(angle-yaw),cos(angle-yaw))*lift;
         const turn=(pose>=2?lift:0)*PI/2;
-        add(state[j+3]?"bark":"limb",xf(mix(x+sin(yaw)*forward,tx,lift),fromY,
+        add(state[j+3]?"frond":"limb",xf(mix(x+sin(yaw)*forward,tx,lift),fromY,
             mix(z+cos(yaw)*forward,tz,lift),aim,0,turn),w,h,d);
     }
     // Display the same single surface that intercepted the most paths.
@@ -548,11 +550,14 @@ function createValley(source) {
             if(i*i+k*k<=18*18)paths.push([i,k]);
         }
         let best=null,high=0,count=0;
-        for(let j=135;j<439;j+=19){
+        for(let j=glade.pieces;j<glade.soil;j+=19){
             if(v[j+11]||v[j+16]||v[j+2]<166)continue;
             const pose=v[j+7],w=v[j+(pose>=2?6:4)],d=v[j+5];
-            const mask=paths.map(([i,k])=>2*abs(v[p]+i-v[j])<(pose%2?d:w)
-                && 2*abs(v[p+1]+k-v[j+1])<(pose%2?w:d));
+            const mask=paths.map(([i,k])=>{
+                const u=2*abs(v[p]+i-v[j])/(pose%2?d:w);
+                const r=2*abs(v[p+1]+k-v[j+1])/(pose%2?w:d);
+                return u<1&&r<1&&(!v[j+3]||pose>=2||Math.floor(u*100)+Math.floor(r*100)<=100);
+            });
             const n=mask.filter(Boolean).length;
             if(n<=count)continue;
             best=mask;count=n;
@@ -567,12 +572,17 @@ function createValley(source) {
     // pose always comes directly from the simulation's ground contacts.
     function slide(v,j,x,z,w,d,h){
         const xs=[x],zs=[z],bounds=[];
-        for(let i=135;i<439;i+=19){
-            if(i===j||v[i+11]||v[i+16]||v[i+2]>=h*100)continue;
+        for(let i=glade.pieces;i<glade.soil;i+=19){
+            if(i===j||!v[i+4]||v[i+11]||v[i+16]||v[i+2]>=h*100)continue;
             const pose=v[i+7],a=v[i+(pose>=2?6:4)],b=v[i+5];
             const dx=(w+(pose%2?b:a)/100)/2,dz=(d+(pose%2?a:b)/100)/2;
             const left=v[i]/100-dx,right=v[i]/100+dx,near=v[i+1]/100-dz,far=v[i+1]/100+dz;
             xs.push(left,right);zs.push(near,far);bounds.push([left,right,near,far]);
+        }
+        for(let i=glade.trees;i<glade.pulls;i+=11){
+            if(!v[i]&&!v[i+1])continue;
+            const a=v[i]/100,b=v[i+1]/100,u=w/2+.18,k=d/2+.18;
+            xs.push(a-u,a+u);zs.push(b-k,b+k);bounds.push([a-u,a+u,b-k,b+k]);
         }
         let best=Infinity,landing=[x,z];
         for(const u of xs)for(const r of zs){
@@ -583,8 +593,9 @@ function createValley(source) {
         }
         return landing;
     }
-    function view(v,prev,alpha,cam,started,rays) {
+    function view(v,prev,alpha,cam,started,rays,historical) {
         const t=max(0,v[1]-(1-alpha)), rain=v[3]/85;
+        if(landscapeSeed!==v[0])landscape(v[0]);
         draw=field.slice();
         const [cx,cy,cz,ax,ay,az]=cam;
         const dx=cx-ax,dz=cz-az,dist2=dx*dx+dz*dz;
@@ -594,30 +605,83 @@ function createValley(source) {
             if(along>1.3&&cy<8) continue;
             draw.push(...tree.poses);
         }
+        const treeX=v[glade.trees]/100,treeZ=v[glade.trees+1]/100;
+        // A foreground crown can obscure the whole scene. Cut it away when it
+        // covers a villager from this camera, keeping its trunk and low shoot.
+        function obscures(x,z,p){
+            const px=v[p]/100,pz=v[p+1]/100,ux=cx-px,uz=cz-pz;
+            const along=((x-px)*ux+(z-pz)*uz)/max(.001,ux*ux+uz*uz);
+            if(along<-.05||along>1.1)return false;
+            const level=1+along*(cy-1);
+            return level<4.8&&hypot(x-px-along*ux,z-pz-along*uz)<1.76;
+        }
+        const crowns=[];
+        for(let j=glade.trees;j<glade.pulls;j+=11){
+            const x=v[j]/100,z=v[j+1]/100;
+            if(!x&&!z)continue;
+            const along=((x-ax)*dx+(z-az)*dz)/max(.001,dist2);
+            const offset=hypot(x-ax-along*dx,z-az-along*dz);
+            if(along>0&&along<1.3&&offset<2.86&&cy*along<5.4&&
+                (historical||hypot(cx-x,cz-z)<2.1))continue;
+            const fire=j===glade.trees, charred=fire&&started&&t>273;
+            const hidden=obscures(x,z,31)||obscures(x,z,83);
+            const size=fire?1:.85+.09*(j%3);
+            shade(x,z,charred?.86:1.86*size);
+            if(charred)add("stump",xf(x,0,z,j),size);
+            else add(hidden?"open_oak":"oak",xf(x,0,z,j),size);
+            if(!fire)crowns.push([x,z]);
+            const w=v[j+5]/100,d=v[j+6]/100;
+            if(!w||v[j+9]) continue;
+            const idx=1+(j-glade.trees)/11;
+            const pulling=[31,83].some(p=>v[p+2]===15&&v[p+13]===idx);
+            const bend=pulling?.14*sin(t*.94)-.12:.035*sin(t*.11+j)*v[4]/11;
+            const angle=v[j+2]?v[j+2]>0?0:PI:v[j+3]>0?-PI/2:PI/2;
+            add("limb",xf(x,1.08,z,angle,0,bend),.36,.076,.076);
+            add(v[j+4]?"frond":"limb",xf(x+cos(angle)*w/2,1.08+bend*w/2,
+                z-sin(angle)*w/2,angle,0,bend),w,v[j+4]?.04:d,d);
+            if(!v[j+4]){
+                add("frond",xf(x+cos(angle)*w*.82,1.115+bend*w*.82,z-sin(angle)*w*.82,
+                    angle+.46,.18,.39+bend),.34,.04,.16);
+            }
+        }
         if(started&&t<330){
             for(let j=0;j<20;j++){
                 const a=j*2.4,r=.46+j%3*.15, k=min(1,(330-t)/90)*(.75+.23*sin(t*.69+j));
                 add("fire",xf(treeX+cos(a)*r,.14+(j%4)*.68,treeZ+sin(a)*r,a),.5*k,2.12*k,.5*k);
             }
         }
-        for(let i=535;i<559;i+=4) {
-            const x=v[i]/100,z=v[i+1]/100,s=.56+v[i+2]*.078;
+        for(let i=glade.fruit;i<glade.trees;i+=4) {
+            const x=v[i]/100,z=v[i+1]/100,s=.68+.04*v[i+2];
+            if(!x&&!z)continue;
+            if(historical&&[31,83].some(p=>hypot(x-v[p]/100,z-v[p+1]/100)<.8))continue;
             shade(x,z,s*1.16);
-            add(v[i+3]?"fruit":"bush",xf(x,0,z,i),s);
+            add("bush",xf(x,0,z,i),s);
+            for(let n=0;n<v[i+3];n++){
+                const a=i/47+n*TAU/3;
+                add("berry"+v[i+2],xf(x+cos(a)*s*.36,.95*s,z+sin(a)*s*.36),.115);
+            }
         }
-        for(let i=439;i<535;i+=4)if(v[i+2]) {
+        for(let i=glade.soil;i<glade.fruit;i+=4)if(v[i+2]) {
             add("soil",xf(v[i]/100,.026,v[i+1]/100),.26,1,.26);
         }
         const surfaces=[];
-        for(let j=135;j<439;j+=19){
-            if(v[j+11])continue;
+        for(let j=glade.pieces;j<glade.soil;j+=19){
+            if(!v[j+4]||v[j+11])continue;
             let x=v[j]/100,y=v[j+2]/100,z=v[j+1]/100;
             const pose=v[j+7],vertical=pose>=2, yaw=-PI/2*(pose%2);
             const w=v[j+4]/100,d=v[j+5]/100,h=v[j+6]/100;
             const roll=vertical?PI/2:0, halfway=vertical?w/2:h/2;
             let turn=roll;
             y+=halfway;
-            if(v[j+16]){
+            const tree=glade.trees+11*(j-glade.pieces)/19;
+            const elapsed=t-v[tree+9];
+            if(elapsed<6){
+                const k=clamp(elapsed/6,0,1);
+                const ox=v[tree]/100+Math.sign(v[tree+2])*w/2;
+                const oz=v[tree+1]/100+Math.sign(v[tree+3])*w/2;
+                x=mix(ox,x,k);z=mix(oz,z,k);
+                y=mix(1.05,y,k*k);turn=.22*sin(k*PI);
+            }else if(v[j+16]){
                 const f=(10-v[j+16]+alpha)/10;
                 turn=roll*(1-v[j+17]*f*f);
                 if(vertical){
@@ -632,10 +696,10 @@ function createValley(source) {
                 }
             }else{
                 const a=(vertical?h:w)/2;
-                surfaces.push([x,z,y+halfway,pose%2?d/2:a,pose%2?a:d/2]);
+                surfaces.push([x,z,y+halfway,pose%2?d/2:a,pose%2?a:d/2,v[j+3]&&!vertical]);
             }
             shade(x,z,(vertical?h:w)*.77+.11,d*.84+.15,.004,yaw);
-            add(v[j+3]?"bark":"limb",xf(x,y,z,yaw,0,turn),w,h,d);
+            add(v[j+3]?"frond":"limb",xf(x,y,z,yaw,0,turn),w,h,d);
         }
         rig(v,prev,0,t,alpha); rig(v,prev,1,t,alpha);
         if(rays){showPaths(v,31);showPaths(v,83);}
@@ -644,7 +708,13 @@ function createValley(source) {
                 const [x,z,r,s]=drops[n], y=6.7*(1-(r+t*.112)%1);
                 if(y<elevation(x,z))continue;
                 let hit=0;
-                for(const b of surfaces)if(abs(b[0]-x)<=b[3]&&abs(b[1]-z)<=b[4])hit=max(hit,b[2]);
+                for(const [tx,tz] of crowns){
+                    if((x-tx)**2+(z-tz)**2<1.77-r*1.85)hit=3;
+                }
+                for(const b of surfaces){
+                    const u=abs(b[0]-x)/b[3],w=abs(b[1]-z)/b[4];
+                    if(u<=1&&w<=1&&(!b[5]||u+w<=1))hit=max(hit,b[2]);
+                }
                 if(y<hit)continue;
                 add("drop",xf(x,y,z),1,.10+.21*s,1);
             }
@@ -664,16 +734,16 @@ function createValley(source) {
         return response.arrayBuffer();
     }
     const [compiled,art]=await Promise.all([
-        bytes("world.wasm?v=4f5e298fa381").then(b=>WebAssembly.instantiate(b)),
-        bytes("models.bin?v=194ac2f21c13")
+        bytes("world.wasm?v=f7b3d826cd81").then(b=>WebAssembly.instantiate(b)),
+        bytes("models.bin?v=e23fa7c6fc6d")
     ]);
     const wasm=compiled.instance.exports;
     const cState=new Int32Array(wasm.memory.buffer,wasm.state(),wasm.length());
     const valley=createValley(new Uint8Array(art));
     const render=createRainGL($("cView"),valley.meshes,wasm);
     const names=["Eli","Rosella"];
-    const activities=["Thinking","Looking for food","Tasting","Approaching wood","Taking hold","Carrying","Lifting","Watching it settle","Exploring soil","Digging","Walking","Waiting","Talking","Died"];
-    const outcomes=["No memories yet.","A taste eased hunger.","A taste made things worse.","It moved after release.","It stayed in place.","The rain felt lighter here.","The piece slipped away.","Heard a neighbour’s idea.","Doubting a suggestion.","Feeling the rain.","Dug into the soil.","Declined a suggestion."];
+    const activities=["Thinking","Looking for food","Tasting","Exploring","Taking hold","Carrying","Lifting","Watching it settle","Exploring soil","Digging","Walking","Waiting","Talking","Died","Near a tree","Tugging"];
+    const outcomes=["No memories yet.","A taste eased hunger.","A taste made things worse.","It moved after release.","It stayed in place.","The rain felt lighter here.","The piece slipped away.","Heard a neighbour’s idea.","Doubting a suggestion.","Feeling the rain.","Dug into the soil.","Declined a suggestion.","It bent but held on.","It broke loose when I pulled."];
     const pad=n=>String(n).padStart(2,"0");
     const time=t=>pad(Math.floor(t/600))+":"+pad(Math.floor(t/10)%60)+"."+t%10;
     const piece=i=>135+(i-1)*19;
@@ -681,12 +751,80 @@ function createValley(source) {
     const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
     const params=new URLSearchParams(location.search);
     const valid=s=>Number.isSafeInteger(s)&&s>0&&s<2147483647;
-    const demo=9382;
-    let seed=valid(+params.get("seed"))?+params.get("seed"):demo;
+    const newSeed=()=>1+Math.floor(Math.random()*2147483646);
+    let seed=valid(+params.get("seed"))?+params.get("seed"):newSeed();
+    if(cState.length!==glade.size)throw new Error("Old valley data. Refresh to try again.");
     let active="c",dispatch=null,gdState=null,loading=false,mismatch=false;
-    let started=false,paused=true,searching=false,dirty=true,last=0,carry=0;
+    let started=false,paused=true,dirty=true,last=0,carry=0;
     let v=cState,prev=cState.slice(),focus=-1,mode="",camera;
-    let event=null,run,firstStop,holes,embedded,timer,rays=false;
+    let event=null,run,firstStop,holes,embedded,timer,rays=false,harvests=0,lost=[];
+    const recent=[],notes=[];
+    let wasPaused=true,menuPaused=true,replayIndex=-1,previousRain=0;
+    function write(t,note){
+        notes.unshift([t,note]);
+        if(notes.length>6)notes.pop();
+    }
+    function logWorld(w){
+        const t=w[1];
+        if(previousRain!==w[3]){
+            previousRain=w[3];
+            write(t,w[3]?"Rain started falling":"The sky cleared");
+        }
+        for(const [i,name] of names.entries()){
+            const p=person(i);
+            if(w[p+21]===t){
+                const description=["","found a filling fruit","felt worse after tasting","","",
+                    "noticed less rain","","accepted an idea","doubted an idea","","disturbed the soil",
+                    "declined an idea","pulled, but it held"];
+                if(description[w[p+20]])write(t,name+" "+description[w[p+20]]);
+            }
+            if(!w[p+9]&&!lost[i]){lost[i]=true;write(t,name+" died");}
+        }
+        for(let i=0;i<6;i++){
+            const root=glade.trees+i*11,j=glade.pieces+i*19;
+            if(w[root+9]===t){
+                const who=w[root+10],part=w[j+3]?"frond":"branch";
+                const msg=(who?names[who-1]+" pulled a ":"Wind freed a ")+w[j+4]+" cm "+part+(who?" loose":"");
+                write(t,msg);
+                harvests++;
+                if(harvests===1&&mode!=="journal")toast(msg);
+            }
+            if(w[j+12]===t&&w[j+10]){
+                const placed=w[j+9]?"stood a branch in soil":w[j+8]?"balanced one piece on another":
+                    w[j+3]?"set down a frond":"set down a branch";
+                write(t,names[w[j+10]-1]+" "+placed);
+            }
+            if(w[j+16]===10)write(t,(w[j+3]?"A frond":"A branch")+" tipped over");
+        }
+    }
+    function journal(){
+        $("eyebrow").textContent="Field journal";
+        $("heading").textContent="In the clearing";
+        $("summary").textContent=harvests?harvests+" "+(harvests===1?"piece has":"pieces have")+" come loose from trees.":"No loose wood or fronds yet.";
+        $("records").replaceChildren();
+        for(const [when,note] of notes)addRow(when,note);
+        const fruit=[0,1,2,3].reduce((n,i)=>n+v[glade.fruit+4*i+3],0);
+        $("details").textContent=fruit+" fruit left · "+v[7]+" tastes · "+v[5]+" placements";
+    }
+    function leaveRecord(){
+        if(mode==="event"){paused=wasPaused;last=0;}
+        replayIndex=-1;rays=false;
+    }
+    function visit(){
+        if(!event||mode==="event")return;
+        toast("");
+        wasPaused=paused;paused=true;
+        showEvent();
+    }
+    function replay(){
+        showEvent();
+        replayIndex=0;
+        rays=false;
+        camera={yaw:recordAngle(),pitch:.34,zoom:9,x:event.x,z:event.z,y:1};
+        last=0;
+        refresh();
+    }
+
     function toast(s,hold=false){
         clearTimeout(timer);
         $("toast").textContent=s;
@@ -700,7 +838,6 @@ function createValley(source) {
         const diff=cState.findIndex((value,i)=>value!==gdState[i]);
         if(diff>=0||gdState.length!==cState.length){
             mismatch=true;
-            searching=false;
             paused=true;
             $("match").textContent="Mismatch at "+time(cState[1]);
             toast("Paused. The two simulations disagree at field "+diff+".",true);
@@ -726,7 +863,7 @@ function createValley(source) {
         const ready=new Promise(ok=>{window.rainAttach=callback=>ok(request=>callback(JSON.stringify(request)));});
         const engine=new Engine({executable:"../index",canvas:$("godotView"),canvasResizePolicy:0,
             focusCanvas:false,persistentPaths:[],args:["--main-pack","rain.pck"]});
-        await Promise.all([engine.init("../index"),engine.preloadFile("rain.pck?v=dace2af1e133","rain.pck")]);
+        await Promise.all([engine.init("../index"),engine.preloadFile("rain.pck?v=93968e7afd15","rain.pck")]);
         await engine.start();
         const send=await ready;
         dispatch=send;
@@ -740,7 +877,7 @@ function createValley(source) {
         sync(target);
     }
     async function choose(engine){
-        if(loading||searching||active===engine||mismatch)return;
+        if(loading||active===engine||mismatch)return;
         loading=true;
         if(engine==="gd"&&!dispatch){
             toast("Loading the Godot 3D view…",true);
@@ -775,20 +912,24 @@ function createValley(source) {
     // These records have no path back to a villager's choices.
     function observe(w){
         const t=w[1];
-        for(let i=439;i<535;i+=4){
+        logWorld(w);
+        if(event)return;
+        recent.push(w.slice());
+        if(recent.length>185)recent.shift();
+        for(let i=glade.soil;i<glade.fruit;i+=4){
             if(w[i+2]&&holes[i]?.depth!==w[i+2])
                 holes[i]={t,x:w[i],z:w[i+1],depth:w[i+2],by:w[i+3]};
         }
-        for(let i=135;i<439;i+=19){
+        for(let i=glade.pieces;i<glade.soil;i+=19){
             if(w[i+12]===t&&w[i+9]){
                 embedded[i]=Object.values(holes).find(h=>h.depth===w[i+9]&&Math.hypot(w[i]-h.x,w[i+1]-h.z)<=13);
             }
         }
         for(let i=0;i<2;i++){
             const p=person(i),hits=w[p+23];
-            if(w[3]&&hits&&!firstStop)firstStop={t,hits,who:i};
+            if(w[3]&&hits&&!w[glade.shade+i]&&!firstStop)firstStop={t,hits,who:i};
             const r=run[i],streak=w[23+i];
-            if(!w[3]||hits!==21)r.full=0;
+            if(!w[3]||w[glade.shade+i]||hits!==21)r.full=0;
             else if(!r.full)r.full=t;
             if(streak===1)r.low=hits;
             else if(streak>1)r.low=Math.min(r.low,hits);
@@ -798,9 +939,11 @@ function createValley(source) {
             const r=run[who],other=1-who;
             const both=r.low===21&&run[other].low===21&&w[23+other]>=51&&w[21+other]===w[12];
             event={who,both,by:w[13]-1,at:t,start:w[10],release:w[16],hits:w[14],low:r.low,
-                full:both?Math.max(r.full,run[other].full):r.full,cap:w[cap+3]?"bark":"a limb",height:w[cap+2],
+                full:both?Math.max(r.full,run[other].full):r.full,cap:w[cap+3]?"a frond":"a branch",height:w[cap+2],
                 support:base<0?null:{t:w[base+12],by:w[base+10]-1,depth:w[base+9],hole:embedded[base],
-                    type:w[base+3]?"bark":"limb"},pose:w[cap+7],x:w[cap]/100,z:w[cap+1]/100};
+                    type:w[base+3]?"frond":"branch"},pose:w[cap+7],x:w[cap]/100,z:w[cap+1]/100,snapshot:w.slice()};
+            write(t,"First sustained overhead cover");
+            toast("First cover at "+time(t)+" · Tap First cover to watch");
         }
     }
     function step(n){
@@ -809,27 +952,19 @@ function createValley(source) {
         for(let i=0;i<n;i++){
             if(wasm.advance(1)!==0){
                 paused=true;
-                searching=false;
                 toast("This world reached its time limit. Choose another seed.");
                 break;
             }
             observe(cState);
-            if(cState[17]===cState[1])break;
         }
         sync(cState[1]-then);
         dirty=true;
-        if(event&&event.at===cState[1]&&!mismatch){
-            searching=false;
-            paused=true;
-            carry=0;
-            toast("");
-            showEvent();
-        }
         refresh();
     }
     function reset(){
         if(loading||mismatch)return;
-        started=false;paused=true;searching=false;
+        started=false;paused=true;mode="";replayIndex=-1;
+        notes.length=recent.length=0;harvests=previousRain=0;lost=[];
         event=firstStop=null;
         holes={};embedded={};run=[{},{}];
         last=carry=0;
@@ -840,52 +975,20 @@ function createValley(source) {
         toast("");overview();refresh();
     }
     function begin(){
+        if(started||loading||mismatch)return;
+        write(0,"Lightning struck the oak");
         started=true;paused=false;last=0;dirty=true;refresh();
     }
-    function replay(){
-        const win=event;
-        if(!win||loading||mismatch)return;
-        reset();
-        // Watch the lift, release and settling period at normal speed.
-        const start=Math.max(0,win.release-58);
-        begin();
-        step(start);
-        $("rate").value="1";
-        camera={yaw:win.pose%2?-.83:.2,pitch:.34,zoom:9,x:win.x,z:win.z,y:1};
-    }
-    async function find(){
-        if(loading||mismatch)return;
-        if(searching){searching=false;toast("");refresh();return;}
-        if(event){
-            if(event.at!==v[1]){
-                const stop=event.at;
-                reset();begin();step(stop);
-            }else showEvent();
-            return;
-        }
-        if(!started)begin();
-        paused=true;
-        searching=true;
-        const end=v[1]+18000;
-        while(searching&&v[1]<end){
-            toast("Looking for cover · "+time(v[1]),true);
-            step(Math.min(180,end-v[1]));
-            await new Promise(ok=>requestAnimationFrame(ok));
-        }
-        if(searching){
-            searching=false;
-            toast("No sustained cover in the next 30 simulated minutes. Try another seed or keep watching.");
-        }
-        refresh();
-    }
     function overview(){
-        camera={yaw:.395,pitch:.565,zoom:15.8,x:0,z:0,y:.66};
+        leaveRecord();
+        camera={yaw:.28,pitch:.665,zoom:16.5,x:0,z:0,y:.74};
         focus=-1;mode="";dirty=true;rays=false;
         $("panel").hidden=true;
         refresh();
     }
     function follow(i){
         if(focus===i&&mode==="inspect"){overview();return;}
+        leaveRecord();
         focus=i;mode="inspect";dirty=true;rays=false;
         camera.pitch=.28;camera.zoom=7.6;camera.y=1;
         $("panel").hidden=false;
@@ -900,10 +1003,33 @@ function createValley(source) {
         row.append(mark,note);
         $("records").append(row);
     }
+    // Choose the clearest line of sight to the people and the support.
+    // This works on a frozen observation and never moves anything in the world.
+    function recordAngle(){
+        const {snapshot:w,who,x,z,pose}=event;
+        const p=person(who),q=person(1-who);
+        let best=-Infinity,angle=0;
+        for(let i=0;i<32;i++){
+            const yaw=i*Math.PI/16, s=Math.sin(yaw),c=Math.cos(yaw);
+            const across=(dx,dz)=>Math.abs(dx*c-dz*s);
+            const separation=across(w[p]-w[q],w[p+1]-w[q+1]);
+            const gap=across(w[p]-100*x,w[p+1]-100*z);
+            const facing=(w[p+6]*s+w[p+7]*c)/Math.max(1,Math.hypot(w[p+6],w[p+7]));
+            let score=Math.min(62,separation)*1.4+Math.min(33,gap)+17*Math.abs(pose%2?s:c)+35*facing;
+            for(let j=glade.trees;j<glade.pulls;j+=11){
+                const dx=w[j]/100-x,dz=w[j+1]/100-z;
+                const ahead=dx*s+dz*c;
+                if(ahead<0||ahead>9)continue;
+                score-=24*Math.max(0,1.15-across(dx,dz));
+            }
+            if(score>best){best=score;angle=yaw;}
+        }
+        return angle;
+    }
     function showEvent(){
         focus=-1;mode="event";dirty=true;rays=false;
         const {who,by,both,at,start,release,low,hits,cap,full,height,support,x,z,pose}=event;
-        camera={yaw:pose%2?-.87:.19,pitch:.195,zoom:6.85,x,z,y:1.04};
+        camera={yaw:recordAngle(),pitch:.235,zoom:6.85,x,z,y:1.04};
         $("eyebrow").textContent="First cover  ·  "+time(at);
         $("heading").textContent=both?"Both stayed dry":low===21?names[who]+" stayed dry":"Less rain on "+names[who];
         $("summary").textContent=both?"21 of 21 paths blocked above each head for five seconds.":
@@ -925,64 +1051,81 @@ function createValley(source) {
         $("eyebrow").textContent="Watching "+names[focus];
         $("heading").textContent=activities[v[p+2]];
         $("summary").textContent=outcomes[v[p+20]]||"";
-        const rain=v[3]?v[p+23]+" of 21 rain paths blocked":"No rain";
+        const rain=!v[3]?"No rain":v[glade.shade+focus]?"Sheltered by foliage":
+            v[p+23]?v[p+23]+" of 21 paths blocked":"In the rain";
         const dry=v[p+42]?" · Felt drier at "+time(v[p+42]):"";
+        let origin="";
+        const held=v[p+18];
+        if(held){
+            const branch=glade.trees+(held-1)*11;
+            origin=" · Holding "+v[branch+5]+" cm "+(v[branch+4]?"frond":"branch")+
+                " freed at "+time(v[branch+9]);
+        }
         const idea=hint?" · "+(hint<0?"Warned against ":"Heard to try ")+
-            (Math.abs(hint)>4?"bark":"a limb")+((Math.abs(hint)-1)%4>1?" upright":" flat"):"";
-        $("records").textContent=rain+dry+(firstStop?.who===focus?" · First blocked drop at "+time(firstStop.t):"");
+            (Math.abs(hint)>4?"a frond":"a branch")+((Math.abs(hint)-1)%4>1?" upright":" flat"):"";
+        $("records").textContent=rain+origin+dry+(firstStop?.who===focus?" · First blocked drop at "+time(firstStop.t):"");
         $("details").textContent="Curiosity "+v[p+10]+" · Trust "+v[p+11]+" · IQ "+v[p+12]+
             " · Hunger "+Math.round(v[p+8]/10)+"% · "+v[p+38]+" placements · "+v[p+39]+
             " failed trials · "+v[p+37]+" ideas accepted"+idea;
     }
     function refresh(){
-        $("time").textContent=time(v[1]);
-        $("weatherText").textContent=v[3]===85?"Heavy rain":v[3]?"Rain":"Clear skies";
-        if($("weather").dataset.kind!==String(v[3])){
-            $("weather").dataset.kind=v[3];
-            $("weather").classList.toggle("wet",!!v[3]);
-            $("weather").innerHTML=v[3]?'<path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 1 4 4 0 0 1 1 8M8 14l-2 5m7-5-3 7m7-4-1 3"/>':
+        const shown=mode==="event"?(replayIndex>=0?recent[Math.floor(replayIndex)]:event.snapshot):v;
+        $("time").textContent=time(shown[1]);
+        $("weatherText").textContent=shown[3]===85?"Heavy rain":shown[3]?"Rain":"Clear skies";
+        if($("weather").dataset.kind!==String(shown[3])){
+            $("weather").dataset.kind=shown[3];
+            $("weather").classList.toggle("wet",!!shown[3]);
+            $("weather").innerHTML=shown[3]?'<path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 1 4 4 0 0 1 1 8M8 14l-2 5m7-5-3 7m7-4-1 3"/>':
                 '<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>';
         }
         $("match").hidden=!dispatch;
         if(dispatch&&!mismatch)$("match").textContent="✓ Both match · "+v.length+" values";
-        $("pause").disabled=!started||searching||mismatch;
+        $("pause").disabled=!started||mode==="event"||mismatch;
         $("pause").setAttribute("aria-label",paused?"Resume":"Pause");
         $("pause").firstChild.innerHTML=paused?'<path d="m6 4 13 8-13 8z" fill="currentColor"/>':'<path d="M8 5v14M16 5v14" stroke-width="4"/>';
-        $("skip").querySelector("span").textContent=searching?"Cancel":event?"First cover":"Find first cover";
-        $("skip").classList.toggle("bright",started);
-        $("skip").hidden=mode==="event";
+        $("journal").hidden=!started||mode==="event";
+        $("journal").classList.toggle("selected",mode==="journal");
+        $("cover").hidden=!event||mode==="event";
+        $("paths").disabled=replayIndex>=0;
         $("paths").hidden=mode!=="event";
         $("paths").textContent=rays?"Hide rain paths":"Show rain paths";
         $("start").hidden=started;
-        $("gEngine").disabled=$("cEngine").disabled=searching;
         for(let i=0;i<2;i++){
             const el=$(i?"b":"a"),p=person(i);
-            el.querySelector("small").textContent=activities[v[p+2]];
+            el.querySelector("small").textContent=activities[shown[p+2]];
             el.classList.toggle("active",focus===i);
         }
         if(mode==="inspect")inspect();
+        if(mode==="journal")journal();
         dirty=true;
     }
     function playPause(){
-        if(!started||searching||mismatch)return;
-        if(mode==="event")overview();
+        if(!started||mismatch)return;
+        if(mode==="event"){overview();return;}
         paused=!paused;last=0;refresh();
     }
     $("start").onclick=begin;
-    $("skip").onclick=find;
+    $("cover").onclick=visit;
+    $("journal").onclick=()=>{
+        if(mode==="journal"){overview();return;}
+        toast("");overview();
+        mode="journal";$("panel").hidden=false;$("eventButtons").hidden=true;
+        refresh();
+    };
     $("paths").onclick=()=>{
         rays=!rays;
         camera.pitch=rays?.49:.195;
-        $("summary").textContent=rays?"Blue stops · Gold gets through. Eli "+v[54]+"/21, Rosella "+v[106]+"/21 blocked.":"";
+        $("summary").textContent=rays?"Blue stops · Gold gets through. Eli "+event.snapshot[54]+"/21, Rosella "+event.snapshot[106]+"/21 blocked.":"";
         if(!rays)showEvent();
         refresh();
     };
     $("pause").onclick=playPause;
-    $("continue").onclick=playPause;
+    $("continue").onclick=overview;
     $("replay").onclick=replay;
     $("restart").onclick=reset;
     $("home").onclick=overview;
     $("close").onclick=()=>{
+        if(mode==="event"){overview();return;}
         mode="";focus=-1;rays=false;
         $("panel").hidden=true;
         refresh();
@@ -990,12 +1133,13 @@ function createValley(source) {
     $("a").onclick=()=>follow(0);
     $("b").onclick=()=>follow(1);
     $("settings").onclick=()=>{
-        if(searching||loading)return;
-        paused=true;
+        if(loading)return;
+        menuPaused=paused;paused=true;
         refresh();
         $("seeds").showModal();
     };
     $("cancel").onclick=()=>$("seeds").close();
+    $("seeds").onclose=()=>{if(started){paused=menuPaused;last=0;refresh();}};
     function openSeed(s){
         if(!valid(s))return;
         seed=s;
@@ -1004,9 +1148,7 @@ function createValley(source) {
         reset();
     }
     $("choose").onsubmit=e=>{e.preventDefault();openSeed(+$("seed").value);};
-    $("demo").onclick=()=>openSeed(demo);
-    $("pair").onclick=()=>openSeed(7800);
-    $("random").onclick=()=>openSeed(1+Math.floor(Math.random()*2147483646));
+    $("random").onclick=()=>openSeed(newSeed());
     window.onkeydown=e=>{
         if($("seeds").open||/BUTTON|SELECT|INPUT/.test(e.target.tagName))return;
         if(e.code==="Space"){e.preventDefault();if(started)playPause();else begin();}
@@ -1058,14 +1200,21 @@ function createValley(source) {
     function frame(ms){
         const delta=last?Math.min(350,ms-last):0;
         last=ms;
-        const live=started&&!paused&&!loading&&!searching&&!document.hidden&&!mismatch;
+        const live=started&&!paused&&!loading&&!document.hidden&&!mismatch;
         if(live){
             carry+=delta*Number($("rate").value)/100;
             const n=Math.floor(carry);
             if(n){carry-=n;step(n);}
         }
-        if((dirty||live)&&!searching){
-            const packet=valley.view(v,prev,live&&!paused?carry:1,eye(),started,rays);
+        if(mode==="event"&&replayIndex>=0&&!loading&&!$("seeds").open){
+            replayIndex+=delta/100;
+            if(replayIndex>=recent.length-1){replayIndex=-1;showEvent();}
+            else refresh();
+        }
+        if(dirty||live){
+            const historical=mode==="event";
+            const shown=historical?(replayIndex>=0?recent[Math.floor(replayIndex)]:event.snapshot):v;
+            const packet=valley.view(shown,historical?shown:prev,live&&!paused?carry:1,eye(),started,rays,historical);
             if(active==="c")render(packet);
             else dispatch(packet);
             dirty=false;
