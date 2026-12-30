@@ -60,7 +60,7 @@
 			background:
 				linear-gradient(90deg, var(--pine), #102b30e8 11%, #102b3099 20%, transparent 41%),
 				linear-gradient(transparent 75%, #19232777),
-				url("willowford.jpg?v=987ffffac7508b38") center / cover;
+				url("willowford.jpg?v=fe63feb780909a7d") center / cover;
 		}
 		#cover::after {
 			inset: var(--edge);
@@ -187,7 +187,7 @@
 			#cover { --lead: 37svh }
 			#cover::before {
 				inset: 0 0 calc(83% - var(--lead));
-				background: linear-gradient(transparent 46%, var(--pine)), url("willowford.jpg?v=987ffffac7508b38") center 48% / cover;
+				background: linear-gradient(transparent 46%, var(--pine)), url("willowford.jpg?v=fe63feb780909a7d") center 48% / cover;
 			}
 			#title {
 				width: 100%;
@@ -228,7 +228,7 @@
 				<image href="index.icon.png" x="72" width="80" height="80"/>
 			</svg>
 			<h1 id="name"><span>Little Bit</span> Kingdoms</h1>
-			<p id="story">Light one tree. Watch four strangers learn.</p>
+			<p id="story">Light one tree. Watch ten strangers learn.</p>
 			<div id="actions">
 				<noscript>Turn on JavaScript to play.</noscript>
 				<div id="status" role="status" aria-busy="true" hidden>
@@ -256,7 +256,7 @@
 	</main>
 	<script src="index.js"></script>
 	<script>
-		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7435568,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":7466472,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 		const canvas = document.getElementById('canvas');
 		const cover = document.getElementById('cover');
 		const play = document.getElementById('play');
@@ -306,7 +306,7 @@
 			const pack = config.executable + '.pck';
 			// Keep the virtual filename stable. A new export gets a new HTTP
 			// cache key so returning players cannot mix two game revisions.
-			const revision = '987ffffac7508b38';
+			const revision = 'fe63feb780909a7d';
 			const download = /^[0-9a-f]{16}$/.test(revision) ? pack + '?v=' + revision : pack;
 			config.fileSizes[download] = config.fileSizes[pack];
 			engine = new Engine({
