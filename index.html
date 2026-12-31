@@ -60,7 +60,7 @@
 			background:
 				linear-gradient(90deg, var(--pine), #102b30e8 11%, #102b3099 20%, transparent 41%),
 				linear-gradient(transparent 75%, #19232777),
-				url("willowford.jpg?v=3102e16d0625aafe") center / cover;
+				url("willowford.jpg?v=bf3897134d6837fd") center / cover;
 		}
 		#cover::after {
 			inset: var(--edge);
@@ -189,7 +189,7 @@
 			#cover { --lead: 37svh }
 			#cover::before {
 				inset: 0 0 calc(83% - var(--lead));
-				background: linear-gradient(transparent 46%, var(--pine)), url("willowford.jpg?v=3102e16d0625aafe") center 48% / cover;
+				background: linear-gradient(transparent 46%, var(--pine)), url("willowford.jpg?v=bf3897134d6837fd") center 48% / cover;
 			}
 			#title {
 				width: 100%;
@@ -315,7 +315,7 @@
 			const pack = config.executable + '.pck';
 			// Keep the virtual filename stable. A new export gets a new HTTP
 			// cache key so returning players cannot mix two game revisions.
-			const revision = '3102e16d0625aafe';
+			const revision = 'bf3897134d6837fd';
 			const download = /^[0-9a-f]{16}$/.test(revision) ? pack + '?v=' + revision : pack;
 			config.fileSizes[download] = config.fileSizes[pack];
 			engine = new Engine({
