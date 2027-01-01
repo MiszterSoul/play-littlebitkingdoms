@@ -60,7 +60,7 @@
 			background:
 				linear-gradient(90deg, var(--pine), #102b30e8 11%, #102b3099 20%, transparent 41%),
 				linear-gradient(transparent 75%, #19232777),
-				url("willowford.jpg?v=a5b609d7d18bbecb") center / cover;
+				url("willowford.jpg?v=be66193398c3cecc") center / cover;
 		}
 		#cover::after {
 			inset: var(--edge);
@@ -189,7 +189,7 @@
 			#cover { --lead: 37svh }
 			#cover::before {
 				inset: 0 0 calc(83% - var(--lead));
-				background: linear-gradient(transparent 46%, var(--pine)), url("willowford.jpg?v=a5b609d7d18bbecb") center 48% / cover;
+				background: linear-gradient(transparent 46%, var(--pine)), url("willowford.jpg?v=be66193398c3cecc") center 48% / cover;
 			}
 			#title {
 				width: 100%;
@@ -265,7 +265,7 @@
 	</main>
 	<script src="index.js"></script>
 	<script>
-		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":8187720,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":8202308,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 		const canvas = document.getElementById('canvas');
 		const cover = document.getElementById('cover');
 		const play = document.getElementById('play');
@@ -315,7 +315,7 @@
 			const pack = config.executable + '.pck';
 			// Keep the virtual filename stable. A new export gets a new HTTP
 			// cache key so returning players cannot mix two game revisions.
-			const revision = 'a5b609d7d18bbecb';
+			const revision = 'be66193398c3cecc';
 			const download = /^[0-9a-f]{16}$/.test(revision) ? pack + '?v=' + revision : pack;
 			config.fileSizes[download] = config.fileSizes[pack];
 			engine = new Engine({
