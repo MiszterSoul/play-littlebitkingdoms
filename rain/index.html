@@ -735,7 +735,7 @@ function createValley(source) {
     }
     const [compiled,art]=await Promise.all([
         bytes("world.wasm?v=f7b3d826cd81").then(b=>WebAssembly.instantiate(b)),
-        bytes("models.bin?v=e23fa7c6fc6d")
+        bytes("models.bin?v=b6393e577364")
     ]);
     const wasm=compiled.instance.exports;
     const cState=new Int32Array(wasm.memory.buffer,wasm.state(),wasm.length());
@@ -863,7 +863,7 @@ function createValley(source) {
         const ready=new Promise(ok=>{window.rainAttach=callback=>ok(request=>callback(JSON.stringify(request)));});
         const engine=new Engine({executable:"../index",canvas:$("godotView"),canvasResizePolicy:0,
             focusCanvas:false,persistentPaths:[],args:["--main-pack","rain.pck"]});
-        await Promise.all([engine.init("../index"),engine.preloadFile("rain.pck?v=93968e7afd15","rain.pck")]);
+        await Promise.all([engine.init("../index"),engine.preloadFile("rain.pck?v=6082f93a2b6b","rain.pck")]);
         await engine.start();
         const send=await ready;
         dispatch=send;
